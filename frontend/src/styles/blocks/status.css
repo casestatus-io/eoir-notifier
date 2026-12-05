@@ -1,0 +1,38 @@
+.status {
+  font-weight: var(--weight-medium);
+  color: var(--color-muted);
+  vertical-align: middle;
+}
+
+.status[data-status="running"] {
+  color: var(--color-accent);
+
+  & .icon {
+    animation: spin 1.2s linear infinite;
+  }
+}
+
+.status[data-status="completed"],
+.status[data-status="done"] {
+  color: var(--color-success);
+}
+
+.status[data-status="failed"] {
+  color: var(--color-danger);
+}
+
+.status[data-status="skipped"] {
+  color: var(--color-warn-ink);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status[data-status="running"] .icon {
+    animation-duration: 4s;
+  }
+}

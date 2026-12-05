@@ -1,0 +1,22 @@
+.badge {
+  display: inline-block;
+  margin-inline-start: var(--space-xs-s);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: 1.45;
+  padding: 2px 8px;
+  border-radius: var(--radius-s);
+  background: var(--color-chip);
+  color: var(--color-ink-soft);
+  vertical-align: middle;
+}
+
+.badge[data-tone="danger"] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-ink);
+}
+
+.cluster > .badge,
+.row__name > .badge {
+  margin-inline-start: 0;
+}

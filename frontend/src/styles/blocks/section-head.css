@@ -1,0 +1,9 @@
+.section-head {
+  padding: 0 var(--space-s) var(--space-xs-s);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.section-head__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}

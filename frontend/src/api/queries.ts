@@ -1,0 +1,127 @@
+import {
+  matchQuery,
+  type Query,
+  type QueryClient,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  cancelRunMutation,
+  getRunOptions,
+  getRunQueryKey,
+  getRunStatsOptions,
+  getRunStatsQueryKey,
+  getScheduleOptions,
+  getScheduleQueryKey,
+  getSystemOptions,
+  getSystemQueryKey,
+  listRunsOptions,
+  listRunsQueryKey,
+  listSheetsOptions,
+  listSheetsQueryKey,
+  refreshSheetCountsMutation,
+  retryFailedSheetsMutation,
+  retrySheetMutation,
+  startRunMutation,
+  updateScheduleMutation,
+} from "./gen/@tanstack/react-query.gen";
+import type { ListRunsResponse, RunDetail } from "./gen";
+import { isActive } from "../lib/runs";
+
+const POLL_MS = 2_000;
+// notices a scheduled run starting
+const IDLE_POLL_MS = 30_000;
+// invalidated when a run starts or ends, or by their own mutations
+const STALE_MS = 5 * 60_000;
+
+const pollRuns = (data: ListRunsResponse | undefined) => (data?.active ? POLL_MS : IDLE_POLL_MS);
+
+export const runsQuery = () =>
+  queryOptions({ ...listRunsOptions(), refetchInterval: (query) => pollRuns(query.state.data) });
+
+export const runQuery = (id: number) =>
+  queryOptions({
+    ...getRunOptions({ path: { run_id: id } }),
+    refetchInterval: (query) => (query.state.data && isActive(query.state.data.status) ? POLL_MS : false),
+  });
+
+export const statsQuery = () => ({ ...getRunStatsOptions(), staleTime: STALE_MS });
+export const sheetsQuery = () => ({ ...listSheetsOptions(), staleTime: STALE_MS });
+export const scheduleQuery = () => ({ ...getScheduleOptions(), staleTime: STALE_MS });
+export const systemQuery = () => ({ ...getSystemOptions(), staleTime: STALE_MS });
+
+const hasActive = (data: ListRunsResponse) => data.active != null;
+
+/** Select from the active run, polled for the header; `active` comes back whatever the limit. */
+export function useActiveRun<T>(select: (data: ListRunsResponse) => T): T | undefined {
+  return useQuery({
+    ...listRunsOptions({ query: { limit: 1 } }),
+    refetchInterval: (query) => pollRuns(query.state.data),
+    select,
+  }).data;
+}
+
+const ACTIVE_REASON = "A run is already active";
+
+/** Return props that disable a run-starting button while a run is active or `pending`. */
+export function useRunBlocked(pending = false): { disabled: boolean; title: string | undefined } {
+  const blocked = useActiveRun(hasActive) ?? false;
+  return { disabled: blocked || pending, title: blocked ? ACTIVE_REASON : undefined };
+}
+
+/** Return a QueryCache `onSuccess` that refreshes what a run changes when one starts or ends. */
+export function onRunTransition(getClient: () => QueryClient) {
+  let activeId: number | null | undefined;
+  return (data: unknown, query: Query<unknown, unknown, unknown>) => {
+    if (!matchQuery({ queryKey: listRunsQueryKey() }, query)) return;
+    const id = (data as ListRunsResponse).active?.id ?? null;
+    const previous = activeId;
+    activeId = id;
+    if (previous === undefined || previous === id) return;
+    const client = getClient();
+    for (const queryKey of [
+      listRunsQueryKey(),
+      getRunStatsQueryKey(),
+      listSheetsQueryKey(),
+      getScheduleQueryKey(),
+      getSystemQueryKey(),
+      ...(previous === null ? [] : [getRunQueryKey({ path: { run_id: previous } })]),
+    ]) {
+      client.invalidateQueries({ queryKey, exact: true });
+    }
+  };
+}
+
+function useStoreRun() {
+  const queryClient = useQueryClient();
+  return (run: RunDetail) => {
+    queryClient.setQueryData(getRunQueryKey({ path: { run_id: run.id } }), run);
+    return queryClient.invalidateQueries({ queryKey: listRunsQueryKey() });
+  };
+}
+
+export const useStartRun = () => useMutation({ ...startRunMutation(), onSuccess: useStoreRun() });
+export const useCancelRun = () => useMutation({ ...cancelRunMutation(), onSuccess: useStoreRun() });
+export const useRetrySheet = () => useMutation({ ...retrySheetMutation(), onSuccess: useStoreRun() });
+export const useRetryFailed = () => useMutation({ ...retryFailedSheetsMutation(), onSuccess: useStoreRun() });
+
+export function useSetPaused() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...updateScheduleMutation(),
+    onSuccess: (schedule) => {
+      queryClient.setQueryData(getScheduleQueryKey(), schedule);
+      return queryClient.invalidateQueries({ queryKey: getSystemQueryKey() });
+    },
+  });
+}
+
+export function useRefreshCounts() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...refreshSheetCountsMutation(),
+    onSuccess: (page) => queryClient.setQueryData(listSheetsQueryKey(), page),
+  });
+}

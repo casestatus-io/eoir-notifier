@@ -1,0 +1,17 @@
+.page {
+  padding-block: var(--space-2xl) var(--space-3xl);
+}
+
+.page-head {
+  min-block-size: 36px;
+}
+
+.page-head__back {
+  margin-inline-end: calc(var(--space-3xs) * -1);
+}
+
+.page-title {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+}

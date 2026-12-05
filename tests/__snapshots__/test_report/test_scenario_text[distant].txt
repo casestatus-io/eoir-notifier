@@ -1,0 +1,26 @@
+EOIR Case Tracking (demo)
+1 case changed
+2 cases checked
+
+
+CHANGES
+-------
+
+Luis Ramirez had their IH moved 126 days later, to March 8, 2027 at 8:30 AM.
+Was November 2.
+26 Federal Plaza with Judge Roe.
+567890123 (Guatemala)
+
+
+NEXT 60 DAYS
+------------
+
+No hearings in the next 60 days. Next up: Fatima Al-Rashid, September 14.
+
+------------------------------------------------------------
+Open spreadsheet: https://docs.google.com/spreadsheets/d/1FaKeSpReAdSh3etK3y/edit
+Source: EOIR Automated Case Information, https://acis.eoir.justice.gov/en/
+
+To unsubscribe, open the "Notifications" tab in the spreadsheet (https://docs.google.com/spreadsheets/d/1FaKeSpReAdSh3etK3y/edit) and remove your email from the list.
+
+Support the developer: https://example.com/support

@@ -1,0 +1,43 @@
+/* Wrapper: centred page column */
+.wrapper {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--space-xl);
+}
+
+/* Flow: vertical stack with even gaps */
+.flow {
+  --flow-space: var(--space-l);
+  display: flex;
+  flex-direction: column;
+  gap: var(--flow-space);
+}
+
+.flow[data-space="small"] {
+  --flow-space: var(--space-xs);
+}
+
+.flow[data-space="large"] {
+  --flow-space: var(--space-m-l);
+}
+
+.flow[data-space="xlarge"] {
+  --flow-space: var(--space-2xl);
+}
+
+/* Cluster: wrapping row, vertically centred */
+.cluster {
+  --cluster-space: var(--space-s);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-space);
+}
+
+.cluster[data-space="small"] {
+  --cluster-space: var(--space-xs);
+}
+
+.cluster[data-justify="end"] {
+  justify-content: flex-end;
+}

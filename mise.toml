@@ -1,0 +1,61 @@
+[tools]
+prek = "latest"
+uv = "latest"
+
+[tasks.setup]
+description = "Initial dev setup"
+run = [
+  "uv sync",
+  "prek install",
+  "test -f .env || cp .env.example .env",
+  "test -f config.toml || cp config.example.toml config.toml",
+]
+
+[tasks.test]
+description = "Run tests"
+run = "uv run pytest"
+
+[tasks.preview]
+description = "Render the digest email with fake data and open it in a browser"
+run = "uv run python tools/preview.py"
+
+[tasks.lint]
+description = "Run pre-commit hooks on all files"
+run = "prek run --all-files"
+
+[tasks.typecheck]
+description = "Run ty type checker"
+run = "uv run ty check"
+
+[tasks.dev]
+description = "Run the app with Vite's dev server behind it (HMR) on port 8000"
+env = { VITE_DEV_MODE = "1" }
+run = "uv run eoir-notifier serve"
+
+[tasks.migrate]
+description = "Apply database migrations"
+run = "uv run eoir-notifier migrate"
+
+[tasks."install:js"]
+description = "Install the frontend's dependencies"
+run = "npm ci --prefix frontend"
+
+[tasks."build:js"]
+description = "Build the UI into frontend/dist"
+run = "cd frontend && npm run build"
+
+[tasks."test:js"]
+description = "Run the frontend tests"
+run = "cd frontend && npm test"
+
+[tasks."lint:js"]
+description = "Lint the frontend"
+run = "cd frontend && npm run lint"
+
+[tasks."typecheck:js"]
+description = "Type-check the frontend"
+run = "cd frontend && npm run typecheck"
+
+[tasks.types]
+description = "Write the OpenAPI schema and regenerate the frontend's typed client"
+run = "uv run litestar --app eoir_notifier.app:schema_app assets generate-types"

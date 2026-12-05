@@ -1,0 +1,15 @@
+.banner {
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-l);
+  background: var(--color-warn-soft);
+  color: var(--color-warn-strong);
+
+  & strong {
+    font-weight: var(--weight-semibold);
+  }
+}
+
+.banner__text {
+  flex: 1;
+  min-width: 200px;
+}
