@@ -1,0 +1,23 @@
+repos:
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.17.6
+  hooks:
+    - id: ruff-check
+    - id: ruff-format
+- repo: local
+  hooks:
+    # frontend/'s biome.json and pinned biome.
+    - id: biome-lint
+      name: biome lint
+      language: system
+      entry: bash -c 'cd frontend && npx biome lint .'
+      files: ^frontend/.*\.(js|ts|tsx|json|css)$
+      pass_filenames: false
+- repo: https://github.com/zizmorcore/zizmor-pre-commit
+  rev: v1.33.1
+  hooks:
+    - id: zizmor
+- repo: https://github.com/astral-sh/uv-pre-commit
+  rev: 0.13.13
+  hooks:
+    - id: uv-lock

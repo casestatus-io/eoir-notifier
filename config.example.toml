@@ -1,0 +1,15 @@
+[[schedule.runs]]
+name = "daily"
+cron = "0 5 * * *"
+
+[[organizations]]
+name = "Example Org"
+
+[[organizations.sheets]]
+spreadsheet_id = "CHANGEME-1"
+label = "Lawyer A"
+
+[[organizations.sheets]]
+spreadsheet_id = "CHANGEME-2"
+label = "Lawyer B"
+enabled = false

@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local environment and config
+.env
+/config.toml
+
+# SQLite
+/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Scratch files
+.scratch/
+
+# Frontend
+node_modules/
+frontend/dist/
+# litestar-vite: bridge file and typegen outputs nothing uses
+frontend/.litestar.json
+frontend/src/api/routes.json
+frontend/src/api/static-props.ts
+.coverage

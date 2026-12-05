@@ -1,0 +1,139 @@
+EOIR Case Tracking (demo)
+8 cases changed
+2 cases decided, 3 hearings this week, 25 of 26 cases checked
+
+
+CHANGES
+-------
+
+Maria Gonzalez had their IH moved 165 days earlier, to June 2 at 8:30 AM.
+Was November 14.
+26 Federal Plaza with Judge Roe.
+123456789 (Venezuela)
+
+Samuel Adeyemi had their MCH moved 42 days earlier, to June 18 at 1 PM.
+Was July 30.
+By video at 201 Varick Street with Judge Nguyen.
+Note: Needs travel assistance from Poughkeepsie.
+812334901 (Nigeria)
+
+Beatriz Quispe's IH is now on June 5 at 8:30 AM.
+Was 1 PM.
+26 Federal Plaza with Judge Smith.
+208441663 (Peru)
+
+Jean-Baptiste Toussaint had their IH moved 172 days later, to January 20, 2027 at 8:30 AM.
+Was August 1.
+26 Federal Plaza with Judge Roe.
+234567890 (Haiti)
+
+Wei Chen's IH is on September 15 at 8:30 AM.
+Now by video (was in person).
+26 Federal Plaza with Judge Smith (was Roe).
+345678901 (China)
+
+Aleksander Nowak's MCH is on June 24 at 9 AM.
+970 Broad Street, Newark with Judge Okafor.
+771903224 (Poland)
+
+Rosa Delgado has an MCH scheduled for August 11 at 9 AM.
+No hearing was previously on file.
+970 Broad Street, Newark with Judge Okafor.
+Note: Pro bono intake completed 4/12.
+501778220 (El Salvador)
+
+Ivan Petrov: No hearing currently scheduled.
+MCH was yesterday with Judge Roe.
+660112457 (Russia)
+
+
+DECIDED
+-------
+
+Juan Reyes: Ordered removal on May 19.
+MCH was yesterday.
+Appeal due Thursday, June 18.
+243012264 (Venezuela)
+
+Fatima Barre: Terminated proceedings on May 21.
+Note: Counsel notified.
+918227540 (Somalia)
+
+Appeal dates are sourced from EOIR's portal. The judge's order or the case's circumstances may set a different date.
+
+
+NEXT 60 DAYS
+------------
+
+May 26
+Fatima Al-Rashid has an MCH in 3 days, 9 AM at 201 Varick Street with Judge Okafor.
+
+May 28
+Amara Okonkwo has an IH in 5 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+
+May 29
+Luis Ramirez has an IH in 6 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+
+June 1
+Grace Mbeki has an MCH in 9 days, 1 PM by video at 201 Varick Street with Judge Nguyen.
+
+* June 2
+Maria Gonzalez has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+
+June 4
+Tenzin Dorjee has an IH in 12 days, 8:30 AM at 26 Federal Plaza with Judge Smith.
+
+* June 5
+Beatriz Quispe has an IH in 13 days, 8:30 AM at 26 Federal Plaza with Judge Smith.
+
+June 9
+Carlos Pineda has an MCH in 17 days, 9 AM at 970 Broad Street, Newark with Judge Okafor.
+
+June 11
+Yusuf Demir has an IH in 19 days, 1 PM by video at 201 Varick Street with Judge Nguyen.
+
+June 15
+Ana Sofía Reyes has an IH in 3 weeks, 8:30 AM at 26 Federal Plaza with Judge Roe.
+
+* = changed today.
+
++3 more in the spreadsheet.
+
+
+NOW IN EOIR
+-----------
+
+November 17
+Lucia Ramirez has an MCH in 6 months, 9 AM at 26 Federal Plaza with Judge Roe.
+Note: Affirmative.
+214365879 (El Salvador)
+
+
+NEW CASES IN THE SPREADSHEET
+----------------------------
+
+May 28
+Amara Okonkwo has an IH in 5 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+456789012 (Nigeria)
+
+October 2
+Hector Villalobos has an MCH in 4 months, 1 PM by video at 201 Varick Street with Judge Nguyen.
+377604118 (Guatemala)
+
+
+NEEDS ATTENTION
+---------------
+
+Diego Morales, 789012345 (Honduras) - Not found: check A-Number and nationality
+A-Number 12456, 12456 (Guatemala) - Invalid A-Number or nationality
+
+
+This case couldn't be checked today because ACIS was unavailable: Elena Vasquez (902155370, Colombia). They'll be tried again tomorrow.
+
+------------------------------------------------------------
+Open spreadsheet: https://docs.google.com/spreadsheets/d/1FaKeSpReAdSh3etK3y/edit
+Source: EOIR Automated Case Information, https://acis.eoir.justice.gov/en/
+
+To unsubscribe, open the "Notifications" tab in the spreadsheet (https://docs.google.com/spreadsheets/d/1FaKeSpReAdSh3etK3y/edit) and remove your email from the list.
+
+Support the developer: https://example.com/support

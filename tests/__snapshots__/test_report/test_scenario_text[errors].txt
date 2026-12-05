@@ -1,0 +1,27 @@
+EOIR Case Tracking (demo)
+Case report for May 23
+No changes, 3 of 4 cases checked
+
+
+NEXT 60 DAYS
+------------
+
+No upcoming hearings scheduled.
+
+
+NEEDS ATTENTION
+---------------
+
+Diego Morales, 789012345 (Honduras) - Not found: check A-Number and nationality
+A-Number 12456, 12456 (Guatemala) - Invalid A-Number or nationality
+
+
+This case couldn't be checked today because ACIS was unavailable: Elena Vasquez (902155370, Colombia). They'll be tried again tomorrow.
+
+------------------------------------------------------------
+Open spreadsheet: https://docs.google.com/spreadsheets/d/1FaKeSpReAdSh3etK3y/edit
+Source: EOIR Automated Case Information, https://acis.eoir.justice.gov/en/
+
+To unsubscribe, open the "Notifications" tab in the spreadsheet (https://docs.google.com/spreadsheets/d/1FaKeSpReAdSh3etK3y/edit) and remove your email from the list.
+
+Support the developer: https://example.com/support

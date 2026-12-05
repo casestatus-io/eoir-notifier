@@ -1,0 +1,275 @@
+"""Build API responses from run records, counts and config."""
+
+from __future__ import annotations
+
+import datetime as dt
+from typing import TYPE_CHECKING
+
+import msgspec
+
+from eoir_notifier import quota
+from eoir_notifier.config import Mode, short_id
+from eoir_notifier.runs import RunStatus, Totals, Trigger
+from eoir_notifier.schemas import (
+    OrganizationView,
+    RunDetail,
+    RunPoint,
+    RunStats,
+    RunSummary,
+    SheetRunView,
+    SheetsPage,
+    SheetState,
+    SheetView,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from eoir_notifier.config import Config
+    from eoir_notifier.runs import Run, SheetCount, SheetRun
+
+# before this, a run's rate is too noisy to estimate from
+RATE_WARMUP = dt.timedelta(minutes=5)
+
+
+def sheets_page(
+    config: Config,
+    counts: Mapping[str, SheetCount],
+    count_errors: Mapping[str, str] | None = None,
+) -> SheetsPage:
+    count_errors = count_errors or {}
+    organizations = []
+    for organization in config.organizations:
+        sheets = []
+        for sheet in organization.sheets:
+            count = counts.get(sheet.spreadsheet_id)
+            sheets.append(
+                SheetView(
+                    spreadsheet_id=sheet.spreadsheet_id,
+                    label=sheet.label
+                    or (count.title if count else None)
+                    or sheet.display_label,
+                    enabled=sheet.enabled,
+                    case_count=count.case_count if count else None,
+                    recipient_count=count.recipient_count if count else None,
+                    counted_at=count.counted_at if count else None,
+                    count_error_type=count_errors.get(sheet.spreadsheet_id),
+                )
+            )
+        usage = quota.Usage.of(
+            counts[s.spreadsheet_id]
+            for s in organization.sheets
+            if s.enabled and s.spreadsheet_id in counts
+        )
+        reason = quota.skip_reason(config, organization, usage)
+        organizations.append(
+            OrganizationView(
+                name=organization.name,
+                case_limit=organization.case_limit,
+                recipient_limit=config.recipient_limit(organization),
+                cases=usage.cases,
+                recipients=usage.recipients,
+                blocked=reason is not None,
+                block_reason=reason,
+                sheets=sheets,
+            )
+        )
+    return SheetsPage(
+        organizations=organizations,
+        case_limit_grace=config.settings.case_limit_grace,
+        counted_at=max((c.counted_at for c in counts.values()), default=None),
+    )
+
+
+def run_summary(
+    run: Run,
+    sheets: Sequence[SheetRun],
+    counts: Mapping[str, SheetCount],
+    *,
+    at: dt.datetime,
+) -> RunSummary:
+    totals = Totals.of(sheets)
+    known = [t for s in sheets if (t := _cases_total(s, counts)) is not None]
+    return RunSummary(
+        id=run.id,
+        status=run.status,
+        trigger=run.trigger,
+        schedule_name=run.schedule_name,
+        mode=run.mode,
+        refresh=run.refresh,
+        cancel_requested=run.cancel_requested,
+        error_type=run.error_type,
+        created_at=run.created_at,
+        started_at=run.started_at,
+        finished_at=run.finished_at,
+        duration_seconds=run.duration_seconds,
+        cases_done=totals.cases_done,
+        cases_total=sum(known) if known else None,
+        n_sheets=totals.n_sheets,
+        n_done=totals.n_done,
+        n_failed=totals.n_failed,
+        n_skipped=totals.n_skipped,
+        n_cancelled=totals.n_cancelled,
+        n_changes=totals.n_changes,
+        n_errors=totals.n_errors,
+        emails_sent=totals.emails_sent,
+        seconds_left=_seconds_left(run, sheets, counts, at),
+    )
+
+
+def run_detail(
+    run: Run,
+    sheets: Sequence[SheetRun],
+    counts: Mapping[str, SheetCount],
+    config: Config,
+    *,
+    at: dt.datetime,
+) -> RunDetail:
+    summary = run_summary(run, sheets, counts, at=at)
+    rate = _rate(run, sheets, at)
+    current = _current_sheet(run, sheets)
+    labels = {s.spreadsheet_id: s.label for _, s in config.sheets()}
+    names = {s.spreadsheet_id: c.name for c, s in config.sheets()}
+    views = []
+    for sheet in sheets:
+        running = sheet is current
+        left = None
+        if running and rate and sheet.cases_total is not None:
+            left = max(sheet.cases_total - sheet.cases_done, 0) / rate
+        views.append(
+            SheetRunView(
+                position=sheet.position,
+                spreadsheet_id=sheet.spreadsheet_id,
+                label=_label(sheet.spreadsheet_id, labels, counts),
+                organization_name=names.get(sheet.spreadsheet_id),
+                state=SheetState.RUNNING
+                if running
+                else SheetState(sheet.status)
+                if sheet.status.finished
+                else SheetState.PENDING,
+                skip_reason=sheet.skip_reason,
+                error_type=sheet.error_type,
+                cases_total=_cases_total(sheet, counts),
+                cases_done=sheet.cases_done,
+                n_changes=sheet.n_changes,
+                n_errors=sheet.n_errors,
+                emails_sent=sheet.emails_sent,
+                started_at=sheet.started_at,
+                finished_at=sheet.finished_at,
+                duration_seconds=sheet.duration_seconds,
+                seconds_left=left,
+            )
+        )
+    return RunDetail(**msgspec.structs.asdict(summary), sheets=views)
+
+
+def run_stats(
+    runs: Sequence[Run],
+    sheets: Mapping[int, Sequence[SheetRun]],
+    *,
+    since: dt.datetime,
+    total_cases: int | None,
+) -> RunStats:
+    series = []
+    daily = []
+    for run in runs:
+        duration = run.duration_seconds
+        if run.started_at is None or duration is None:
+            continue
+        series.append(
+            RunPoint(
+                id=run.id,
+                started_at=run.started_at,
+                duration_seconds=duration,
+                cases=Totals.of(sheets.get(run.id, [])).cases_done,
+                status=run.status,
+                trigger=run.trigger,
+                schedule_name=run.schedule_name,
+                mode=run.mode,
+            )
+        )
+        if (
+            run.status is RunStatus.COMPLETED
+            and run.trigger is Trigger.SCHEDULE
+            and run.mode is Mode.NORMAL
+        ):
+            daily.append(duration)
+    return RunStats(
+        since=since,
+        total_cases=total_cases,
+        average_daily_seconds=sum(daily) / len(daily) if daily else None,
+        n_daily_runs=len(daily),
+        series=series,
+    )
+
+
+def total_cases(config: Config, counts: Mapping[str, SheetCount]) -> int | None:
+    """Sum the saved case counts of enabled sheets; None when none is counted."""
+    known = [
+        counts[s.spreadsheet_id].case_count
+        for _, s in config.sheets()
+        if s.enabled and s.spreadsheet_id in counts
+    ]
+    return sum(known) if known else None
+
+
+def _seconds_left(
+    run: Run,
+    sheets: Sequence[SheetRun],
+    counts: Mapping[str, SheetCount],
+    at: dt.datetime,
+) -> float | None:
+    """Estimate seconds left: the running sheet's remaining cases plus pending sheets' counts, over the run's rate."""
+    if run.status is not RunStatus.RUNNING:
+        return None
+    current = _current_sheet(run, sheets)
+    remaining = 0
+    for sheet in sheets:
+        if sheet.status.finished:
+            continue
+        if sheet is current and sheet.cases_total is not None:
+            remaining += max(sheet.cases_total - sheet.cases_done, 0)
+        else:
+            remaining += _cases_total(sheet, counts) or 0
+    rate = _rate(run, sheets, at)
+    if not remaining:
+        return 0.0
+    return remaining / rate if rate else None
+
+
+def _rate(run: Run, sheets: Sequence[SheetRun], at: dt.datetime) -> float | None:
+    """Return the run's cases per second. None while it warms up."""
+    if run.started_at is None:
+        return None
+    elapsed = at - run.started_at
+    done = Totals.of(sheets).cases_done
+    if elapsed < RATE_WARMUP or not done:
+        return None
+    return done / elapsed.total_seconds()
+
+
+def _current_sheet(run: Run, sheets: Sequence[SheetRun]) -> SheetRun | None:
+    """Return the sheet being processed: the first unfinished one, in run order."""
+    if run.status is not RunStatus.RUNNING:
+        return None
+    return next((s for s in sheets if not s.status.finished), None)
+
+
+def _label(
+    spreadsheet_id: str,
+    labels: Mapping[str, str | None],
+    counts: Mapping[str, SheetCount],
+) -> str | None:
+    """Pick the config label, else the saved title, else a short id; None when all are unknown."""
+    if label := labels.get(spreadsheet_id):
+        return label
+    if count := counts.get(spreadsheet_id):
+        return count.title
+    return short_id(spreadsheet_id) if spreadsheet_id in labels else None
+
+
+def _cases_total(sheet: SheetRun, counts: Mapping[str, SheetCount]) -> int | None:
+    if sheet.cases_total is not None:
+        return sheet.cases_total
+    count = counts.get(sheet.spreadsheet_id)
+    return count.case_count if count else None

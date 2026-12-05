@@ -1,0 +1,1792 @@
+{
+  "components": {
+    "schemas": {
+      "ErrorBody": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "detail",
+          "status_code"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "enum": [
+                "ok",
+                "error"
+              ],
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "checks",
+          "status"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "Mode": {
+        "default": "normal",
+        "enum": [
+          "normal",
+          "dry_run",
+          "silent"
+        ],
+        "title": "Mode",
+        "type": "string"
+      },
+      "OrganizationView": {
+        "properties": {
+          "block_reason": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "case_limit": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cases": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "recipient_limit": {
+            "type": "integer"
+          },
+          "recipients": {
+            "type": "integer"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/SheetView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "block_reason",
+          "blocked",
+          "case_limit",
+          "cases",
+          "name",
+          "recipient_limit",
+          "recipients",
+          "sheets"
+        ],
+        "title": "OrganizationView",
+        "type": "object"
+      },
+      "RunDetail": {
+        "properties": {
+          "cancel_requested": {
+            "type": "boolean"
+          },
+          "cases_done": {
+            "type": "integer"
+          },
+          "cases_total": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_seconds": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emails_sent": {
+            "type": "integer"
+          },
+          "error_type": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "n_cancelled": {
+            "type": "integer"
+          },
+          "n_changes": {
+            "type": "integer"
+          },
+          "n_done": {
+            "type": "integer"
+          },
+          "n_errors": {
+            "type": "integer"
+          },
+          "n_failed": {
+            "type": "integer"
+          },
+          "n_sheets": {
+            "type": "integer"
+          },
+          "n_skipped": {
+            "type": "integer"
+          },
+          "refresh": {
+            "type": "boolean"
+          },
+          "schedule_name": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seconds_left": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/SheetRunView"
+            },
+            "type": "array"
+          },
+          "started_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/Trigger"
+          }
+        },
+        "required": [
+          "cancel_requested",
+          "cases_done",
+          "cases_total",
+          "created_at",
+          "duration_seconds",
+          "emails_sent",
+          "error_type",
+          "finished_at",
+          "id",
+          "mode",
+          "n_cancelled",
+          "n_changes",
+          "n_done",
+          "n_errors",
+          "n_failed",
+          "n_sheets",
+          "n_skipped",
+          "refresh",
+          "schedule_name",
+          "seconds_left",
+          "sheets",
+          "started_at",
+          "status",
+          "trigger"
+        ],
+        "title": "RunDetail",
+        "type": "object"
+      },
+      "RunPoint": {
+        "properties": {
+          "cases": {
+            "type": "integer"
+          },
+          "duration_seconds": {
+            "type": "number"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "schedule_name": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/Trigger"
+          }
+        },
+        "required": [
+          "cases",
+          "duration_seconds",
+          "id",
+          "mode",
+          "schedule_name",
+          "started_at",
+          "status",
+          "trigger"
+        ],
+        "title": "RunPoint",
+        "type": "object"
+      },
+      "RunStats": {
+        "properties": {
+          "average_daily_seconds": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_daily_runs": {
+            "type": "integer"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/RunPoint"
+            },
+            "type": "array"
+          },
+          "since": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "total_cases": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "average_daily_seconds",
+          "n_daily_runs",
+          "series",
+          "since",
+          "total_cases"
+        ],
+        "title": "RunStats",
+        "type": "object"
+      },
+      "RunStatus": {
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      },
+      "RunSummary": {
+        "properties": {
+          "cancel_requested": {
+            "type": "boolean"
+          },
+          "cases_done": {
+            "type": "integer"
+          },
+          "cases_total": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_seconds": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emails_sent": {
+            "type": "integer"
+          },
+          "error_type": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "n_cancelled": {
+            "type": "integer"
+          },
+          "n_changes": {
+            "type": "integer"
+          },
+          "n_done": {
+            "type": "integer"
+          },
+          "n_errors": {
+            "type": "integer"
+          },
+          "n_failed": {
+            "type": "integer"
+          },
+          "n_sheets": {
+            "type": "integer"
+          },
+          "n_skipped": {
+            "type": "integer"
+          },
+          "refresh": {
+            "type": "boolean"
+          },
+          "schedule_name": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seconds_left": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "started_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/Trigger"
+          }
+        },
+        "required": [
+          "cancel_requested",
+          "cases_done",
+          "cases_total",
+          "created_at",
+          "duration_seconds",
+          "emails_sent",
+          "error_type",
+          "finished_at",
+          "id",
+          "mode",
+          "n_cancelled",
+          "n_changes",
+          "n_done",
+          "n_errors",
+          "n_failed",
+          "n_sheets",
+          "n_skipped",
+          "refresh",
+          "schedule_name",
+          "seconds_left",
+          "started_at",
+          "status",
+          "trigger"
+        ],
+        "title": "RunSummary",
+        "type": "object"
+      },
+      "RunsPage": {
+        "properties": {
+          "active": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RunSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummary"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "active",
+          "runs"
+        ],
+        "title": "RunsPage",
+        "type": "object"
+      },
+      "ScheduleEntryView": {
+        "properties": {
+          "cron": {
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "name": {
+            "type": "string"
+          },
+          "next_run_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cron",
+          "mode",
+          "name",
+          "next_run_at"
+        ],
+        "title": "ScheduleEntryView",
+        "type": "object"
+      },
+      "SchedulePage": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleEntryView"
+            },
+            "type": "array"
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries",
+          "paused",
+          "timezone"
+        ],
+        "title": "SchedulePage",
+        "type": "object"
+      },
+      "ScheduleUpdate": {
+        "properties": {
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paused"
+        ],
+        "title": "ScheduleUpdate",
+        "type": "object"
+      },
+      "SettingsView": {
+        "properties": {
+          "case_limit_grace": {
+            "type": "integer"
+          },
+          "default_recipient_limit": {
+            "type": "integer"
+          },
+          "lookup_concurrency": {
+            "type": "integer"
+          },
+          "run_retention_days": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "case_limit_grace",
+          "default_recipient_limit",
+          "lookup_concurrency",
+          "run_retention_days"
+        ],
+        "title": "SettingsView",
+        "type": "object"
+      },
+      "SheetRunView": {
+        "properties": {
+          "cases_done": {
+            "type": "integer"
+          },
+          "cases_total": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_seconds": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emails_sent": {
+            "type": "integer"
+          },
+          "error_type": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_changes": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_errors": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organization_name": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "type": "integer"
+          },
+          "seconds_left": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skip_reason": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spreadsheet_id": {
+            "type": "string"
+          },
+          "started_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/SheetState"
+          }
+        },
+        "required": [
+          "cases_done",
+          "cases_total",
+          "duration_seconds",
+          "emails_sent",
+          "error_type",
+          "finished_at",
+          "label",
+          "n_changes",
+          "n_errors",
+          "organization_name",
+          "position",
+          "seconds_left",
+          "skip_reason",
+          "spreadsheet_id",
+          "started_at",
+          "state"
+        ],
+        "title": "SheetRunView",
+        "type": "object"
+      },
+      "SheetState": {
+        "enum": [
+          "pending",
+          "running",
+          "done",
+          "failed",
+          "skipped",
+          "cancelled"
+        ],
+        "title": "SheetState",
+        "type": "string"
+      },
+      "SheetView": {
+        "properties": {
+          "case_count": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count_error_type": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counted_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "recipient_count": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spreadsheet_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_count",
+          "counted_at",
+          "enabled",
+          "label",
+          "recipient_count",
+          "spreadsheet_id"
+        ],
+        "title": "SheetView",
+        "type": "object"
+      },
+      "SheetsPage": {
+        "properties": {
+          "case_limit_grace": {
+            "type": "integer"
+          },
+          "counted_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organizations": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizationView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_limit_grace",
+          "counted_at",
+          "organizations"
+        ],
+        "title": "SheetsPage",
+        "type": "object"
+      },
+      "StartRun": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "refresh": {
+            "default": false,
+            "type": "boolean"
+          },
+          "spreadsheet_id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [],
+        "title": "StartRun",
+        "type": "object"
+      },
+      "SystemInfo": {
+        "properties": {
+          "commit": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eoir_api_url": {
+            "type": "string"
+          },
+          "mailgun_domain": {
+            "type": "string"
+          },
+          "n_enabled_sheets": {
+            "type": "integer"
+          },
+          "n_organizations": {
+            "type": "integer"
+          },
+          "n_sheets": {
+            "type": "integer"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/SchedulePage"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SettingsView"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "worker": {
+            "$ref": "#/components/schemas/WorkerView"
+          }
+        },
+        "required": [
+          "commit",
+          "eoir_api_url",
+          "mailgun_domain",
+          "n_enabled_sheets",
+          "n_organizations",
+          "n_sheets",
+          "schedule",
+          "settings",
+          "started_at",
+          "worker"
+        ],
+        "title": "SystemInfo",
+        "type": "object"
+      },
+      "Trigger": {
+        "enum": [
+          "schedule",
+          "manual"
+        ],
+        "title": "Trigger",
+        "type": "string"
+      },
+      "WorkerView": {
+        "properties": {
+          "heartbeat_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "heartbeat_at",
+          "running"
+        ],
+        "title": "WorkerView",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "EOIR Notifier Admin",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/runs": {
+      "get": {
+        "deprecated": false,
+        "description": "List recent runs, newest first, and the active run.",
+        "operationId": "listRuns",
+        "parameters": [
+          {
+            "allowEmptyValue": false,
+            "allowReserved": false,
+            "deprecated": false,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunsPage"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Validation Exception",
+                  "examples": [
+                    {
+                      "detail": "Bad Request",
+                      "extra": {},
+                      "status_code": 400
+                    }
+                  ],
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "extra": {
+                      "additionalProperties": {},
+                      "type": [
+                        "null",
+                        "object",
+                        "array"
+                      ]
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "detail",
+                    "status_code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad request syntax or unsupported method"
+          }
+        },
+        "summary": "ListRuns",
+        "tags": [
+          "runs"
+        ]
+      },
+      "post": {
+        "deprecated": false,
+        "description": "Queue a manual run of one sheet or every enabled sheet.",
+        "operationId": "startRun",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRun"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            },
+            "description": "Document created, URL follows",
+            "headers": {}
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Validation Exception",
+                  "examples": [
+                    {
+                      "detail": "Bad Request",
+                      "extra": {},
+                      "status_code": 400
+                    }
+                  ],
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "extra": {
+                      "additionalProperties": {},
+                      "type": [
+                        "null",
+                        "object",
+                        "array"
+                      ]
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "detail",
+                    "status_code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad request syntax or unsupported method"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A run is active, or the run is not in a state for this"
+          }
+        },
+        "summary": "StartRun",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/runs/stats": {
+      "get": {
+        "deprecated": false,
+        "description": "Return the total case count, the 30-day average daily run time and the run-time chart series.",
+        "operationId": "getRunStats",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunStats"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          }
+        },
+        "summary": "RunStats",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/runs/{run_id}": {
+      "get": {
+        "deprecated": false,
+        "description": "Return a run with per-sheet status, progress and a time estimate.",
+        "operationId": "getRun",
+        "parameters": [
+          {
+            "deprecated": false,
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Validation Exception",
+                  "examples": [
+                    {
+                      "detail": "Bad Request",
+                      "extra": {},
+                      "status_code": 400
+                    }
+                  ],
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "extra": {
+                      "additionalProperties": {},
+                      "type": [
+                        "null",
+                        "object",
+                        "array"
+                      ]
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "detail",
+                    "status_code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad request syntax or unsupported method"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          }
+        },
+        "summary": "GetRun",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/cancel": {
+      "post": {
+        "deprecated": false,
+        "description": "Cancel a run: a running one stops after the current case.",
+        "operationId": "cancelRun",
+        "parameters": [
+          {
+            "deprecated": false,
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Validation Exception",
+                  "examples": [
+                    {
+                      "detail": "Bad Request",
+                      "extra": {},
+                      "status_code": 400
+                    }
+                  ],
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "extra": {
+                      "additionalProperties": {},
+                      "type": [
+                        "null",
+                        "object",
+                        "array"
+                      ]
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "detail",
+                    "status_code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad request syntax or unsupported method"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A run is active, or the run is not in a state for this"
+          }
+        },
+        "summary": "CancelRun",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/retry-failed": {
+      "post": {
+        "deprecated": false,
+        "description": "Retry every failed sheet in the same run. Recipients already emailed are skipped.",
+        "operationId": "retryFailedSheets",
+        "parameters": [
+          {
+            "deprecated": false,
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Validation Exception",
+                  "examples": [
+                    {
+                      "detail": "Bad Request",
+                      "extra": {},
+                      "status_code": 400
+                    }
+                  ],
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "extra": {
+                      "additionalProperties": {},
+                      "type": [
+                        "null",
+                        "object",
+                        "array"
+                      ]
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "detail",
+                    "status_code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad request syntax or unsupported method"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A run is active, or the run is not in a state for this"
+          }
+        },
+        "summary": "RetryFailed",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/runs/{run_id}/sheets/{spreadsheet_id}/retry": {
+      "post": {
+        "deprecated": false,
+        "description": "Retry a failed sheet in the same run; recipients already emailed are skipped.",
+        "operationId": "retrySheet",
+        "parameters": [
+          {
+            "deprecated": false,
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "deprecated": false,
+            "in": "path",
+            "name": "spreadsheet_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Validation Exception",
+                  "examples": [
+                    {
+                      "detail": "Bad Request",
+                      "extra": {},
+                      "status_code": 400
+                    }
+                  ],
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "extra": {
+                      "additionalProperties": {},
+                      "type": [
+                        "null",
+                        "object",
+                        "array"
+                      ]
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "detail",
+                    "status_code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad request syntax or unsupported method"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A run is active, or the run is not in a state for this"
+          }
+        },
+        "summary": "RetrySheet",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/schedule": {
+      "get": {
+        "deprecated": false,
+        "description": "Return the scheduled runs with their next run times, and whether they are paused.",
+        "operationId": "getSchedule",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePage"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          }
+        },
+        "summary": "GetSchedule",
+        "tags": [
+          "schedule"
+        ]
+      },
+      "put": {
+        "deprecated": false,
+        "description": "Pause or resume scheduled runs. Manual runs still start while paused.",
+        "operationId": "updateSchedule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePage"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Validation Exception",
+                  "examples": [
+                    {
+                      "detail": "Bad Request",
+                      "extra": {},
+                      "status_code": 400
+                    }
+                  ],
+                  "properties": {
+                    "detail": {
+                      "type": "string"
+                    },
+                    "extra": {
+                      "additionalProperties": {},
+                      "type": [
+                        "null",
+                        "object",
+                        "array"
+                      ]
+                    },
+                    "status_code": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "detail",
+                    "status_code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Bad request syntax or unsupported method"
+          }
+        },
+        "summary": "UpdateSchedule",
+        "tags": [
+          "schedule"
+        ]
+      }
+    },
+    "/api/sheets": {
+      "get": {
+        "deprecated": false,
+        "description": "List organizations and their sheets with counts and limits.",
+        "operationId": "listSheets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetsPage"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          }
+        },
+        "summary": "ListSheets",
+        "tags": [
+          "sheets"
+        ]
+      }
+    },
+    "/api/sheets/refresh-counts": {
+      "post": {
+        "deprecated": false,
+        "description": "Recount every sheet's cases and recipients through the Sheets API, with no lookups.",
+        "operationId": "refreshSheetCounts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetsPage"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          }
+        },
+        "summary": "RefreshCounts",
+        "tags": [
+          "sheets"
+        ]
+      }
+    },
+    "/api/system": {
+      "get": {
+        "deprecated": false,
+        "description": "Return what the running app loaded: schedule, settings and build.",
+        "operationId": "getSystem",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemInfo"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          }
+        },
+        "summary": "GetSystem",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "deprecated": false,
+        "description": "Check the app, the database and the worker; 503 when any fails.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Request fulfilled, document follows",
+            "headers": {}
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Unhealthy"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+"""Case lookups against eoir-api."""
+
+from __future__ import annotations
+
+import time
+from asyncio import sleep
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+import eoir_api_client
+import structlog
+from acis_core.case import Case
+from eoir_api_client import (
+    APIError,
+    CaseNotFoundError,
+    CaseUnavailableError,
+    InvalidRequestError,
+    NetworkError,
+    QuotaExceededError,
+    RetryLaterError,
+    ServerError,
+)
+
+logger = structlog.get_logger()
+
+MAX_ATTEMPTS = 3
+# Seconds to spend waiting while eoir-api says to retry later.
+# These retries don't count toward MAX_ATTEMPTS.
+MAX_RETRY_WAIT = 900
+# Shortest wait between those retries
+MIN_RETRY_DELAY = 5
+
+
+class LookupStatus(StrEnum):
+    OK = "OK"
+    NOT_FOUND = "Not found: check A-Number and nationality"
+    UNAVAILABLE = "Case unavailable"
+    INVALID = "Invalid A-Number or nationality"
+    ERROR = "Lookup failed (temporary)"
+
+    @property
+    def temporary(self) -> bool:
+        """Whether the lookup should simply be tried again on the next run."""
+        return self is LookupStatus.ERROR
+
+
+# Errors that don't need a retry.
+_FINAL_STATUSES: dict[type[APIError], LookupStatus] = {
+    CaseNotFoundError: LookupStatus.NOT_FOUND,
+    CaseUnavailableError: LookupStatus.UNAVAILABLE,
+    InvalidRequestError: LookupStatus.INVALID,
+}
+FINAL_ERRORS = frozenset(_FINAL_STATUSES.values())
+
+
+@dataclass(frozen=True)
+class CaseResult:
+    status: LookupStatus
+    # empty unless the lookup succeeded
+    case: Case = field(default_factory=Case)
+
+    @property
+    def ok(self) -> bool:
+        return self.status == LookupStatus.OK
+
+
+@dataclass
+class LookupStats:
+    """Tallies lookup attempts and failures for the run summary."""
+
+    n_lookups: int = 0
+    n_cached: int = 0
+    n_captchas: int = 0
+    n_queue_full: int = 0
+    n_upstream: int = 0
+    n_network: int = 0
+    backoff_seconds: float = 0
+
+    def record_failure(self, error: APIError, delay: float = 0) -> None:
+        """Tally and log a failed request; `delay` is the wait before its retry."""
+        if isinstance(error, NetworkError):
+            self.n_network += 1
+            message = "request failed"
+        elif error.status_code == 503:
+            self.n_captchas += 1
+            message = "hcaptcha hit"
+        elif error.status_code == 429:
+            self.n_queue_full += 1
+            message = "queue full"
+        else:
+            self.n_upstream += 1
+            message = "upstream error"
+        self.backoff_seconds += delay
+        logger.warning(message, status_code=error.status_code, delay=delay)
+
+
+async def lookup(
+    client: eoir_api_client.AsyncClient,
+    a_number: str,
+    nationality: str,
+    *,
+    stats: LookupStats | None = None,
+    refresh: bool = False,
+) -> CaseResult:
+    """Look up one case, retrying temporary failures."""
+    stats = stats or LookupStats()
+    stats.n_lookups += 1
+    waited = 0.0
+    failures = 0
+    while True:
+        started = time.monotonic()
+        try:
+            result = await client.lookup(a_number, nationality, refresh=refresh)
+        except QuotaExceededError as error:
+            logger.error("quota exceeded", reset_at=error.quota.reset_at)  # noqa: TRY400
+            break
+        except RetryLaterError as error:
+            delay = max(error.retry_after, MIN_RETRY_DELAY)
+            waited += delay
+            if waited > MAX_RETRY_WAIT:
+                stats.record_failure(error)
+                break
+            stats.record_failure(error, delay)
+            await sleep(delay)
+        except (ServerError, NetworkError) as error:
+            failures += 1
+            if failures == MAX_ATTEMPTS:
+                stats.record_failure(error)
+                break
+            delay = 2.0 ** (failures - 1)
+            stats.record_failure(error, delay)
+            await sleep(delay)
+        except APIError as error:
+            # never log `detail`: a 400 can echo the A-Number
+            logger.info(
+                "lookup rejected",
+                status_code=error.status_code,
+                request_id=error.request_id,
+            )
+            if status := _FINAL_STATUSES.get(type(error)):
+                return CaseResult(status=status)
+            break
+        else:
+            logger.info(
+                "lookup complete",
+                duration=round(time.monotonic() - started, 2),
+                request_id=result.request_id,
+            )
+            if result.cached:
+                stats.n_cached += 1
+            return CaseResult(status=LookupStatus.OK, case=result.case)
+    logger.error("lookup failed")
+    return CaseResult(status=LookupStatus.ERROR)

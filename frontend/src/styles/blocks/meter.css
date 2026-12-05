@@ -1,0 +1,24 @@
+.meter {
+  block-size: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--meter-track, var(--color-track));
+  overflow: hidden;
+}
+
+.meter[data-size="small"] {
+  inline-size: 64px;
+  block-size: 4px;
+}
+
+.meter__fill {
+  block-size: 100%;
+  background: var(--color-accent);
+}
+
+.meter[data-tone="warn"] .meter__fill {
+  background: var(--color-warn);
+}
+
+.meter[data-tone="over"] .meter__fill {
+  background: var(--color-danger);
+}

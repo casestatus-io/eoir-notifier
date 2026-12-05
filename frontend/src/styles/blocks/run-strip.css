@@ -1,0 +1,35 @@
+.run-strip {
+  padding: var(--space-s-m) var(--space-m);
+  border-radius: var(--radius-l);
+  border: 1px solid var(--color-accent-border);
+  background: var(--color-accent-soft);
+  --meter-track: var(--color-accent-track);
+}
+
+.run-strip__status .status {
+  color: var(--color-accent);
+}
+
+.run-strip__status:hover .status {
+  color: var(--color-accent-hover);
+}
+
+.run-strip__cancel {
+  font-weight: var(--weight-medium);
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--color-danger);
+  cursor: pointer;
+}
+
+.progress-line {
+  --cluster-space: var(--space-m);
+  align-items: baseline;
+}
+
+.progress-line__lead {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}

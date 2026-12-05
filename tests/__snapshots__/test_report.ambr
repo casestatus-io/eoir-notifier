@@ -1,0 +1,523 @@
+# serializer version: 1
+# name: test_case_text[appeal deadline names the decision]
+  '''
+  APPEAL DEADLINES
+  ----------------
+  
+  June 4
+  Jane Doe has an appeal due in 12 days.
+  Ordered removal on May 5.
+  
+  Appeal dates are sourced from EOIR's portal. The judge's order or the case's circumstances may set a different date.
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[appeal deadline]
+  '''
+  APPEAL DEADLINES
+  ----------------
+  
+  June 4
+  Jane Doe has an appeal due in 12 days.
+  
+  Appeal dates are sourced from EOIR's portal. The judge's order or the case's circumstances may set a different date.
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  June 2
+  Jane Doe has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  '''
+# ---
+# name: test_case_text[by video]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe's IH is on June 2 at 8:30 AM.
+  By video at 26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Jane Doe has an IH in 10 days, 8:30 AM by video at 26 Federal Plaza with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[decided at the hearing]
+  '''
+  DECIDED
+  -------
+  
+  Juan Reyes: Ordered removal on May 22.
+  IH was yesterday.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[decided before the hearing]
+  '''
+  DECIDED
+  -------
+  
+  Juan Reyes: Ordered removal on May 19.
+  The hearing on June 30 is off the calendar.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[decided with an appeal deadline]
+  '''
+  DECIDED
+  -------
+  
+  Jane Doe: Issued a decision on May 19.
+  Appeal due Thursday, June 18.
+  A999999999 (Venezuela)
+  
+  Appeal dates are sourced from EOIR's portal. The judge's order or the case's circumstances may set a different date.
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[decided with an outcome we could not map]
+  '''
+  DECIDED
+  -------
+  
+  Andres Pineda: Issued a decision on May 20.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[decided with the appeal already filed]
+  '''
+  DECIDED
+  -------
+  
+  Jane Doe: Issued a decision on May 19.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[decided without a prior hearing]
+  '''
+  DECIDED
+  -------
+  
+  Fatima Barre: Terminated proceedings on May 21.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[hearing date already passed]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[hearing of unknown type removed after it was held]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe: No hearing currently scheduled.
+  Hearing was yesterday.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[hearing removed after it was held]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe: No hearing currently scheduled.
+  MCH was yesterday with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[hearing removed before it was held]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe: No hearing currently scheduled.
+  Was June 30 at 9 AM.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  '''
+# ---
+# name: test_case_text[judge changed]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe's IH is on June 2 at 8:30 AM.
+  26 Federal Plaza with Judge Smith (was Roe).
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Jane Doe has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Smith.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[master calendar hearing, in person]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe's MCH is on June 2 at 8:30 AM.
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Jane Doe has an MCH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[medium changed]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe's IH is on June 2 at 8:30 AM.
+  Now by video (was in person).
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Jane Doe has an IH in 10 days, 8:30 AM by video at 26 Federal Plaza with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[moved earlier]
+  '''
+  CHANGES
+  -------
+  
+  Maria Gonzalez had their IH moved 165 days earlier, to June 2 at 8:30 AM.
+  Was November 14.
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Maria Gonzalez has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[moved later, into next year]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe had their IH moved 172 days later, to January 20, 2027 at 8:30 AM.
+  Was August 1.
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No hearings in the next 60 days. Next up: Jane Doe, January 20, 2027.
+  '''
+# ---
+# name: test_case_text[new case past the window]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  No hearings in the next 60 days. Next up: Amara Okonkwo, December 25.
+  
+  
+  NEW CASES IN THE SPREADSHEET
+  ----------------------------
+  
+  December 25
+  Amara Okonkwo has an IH in 7 months, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  '''
+# ---
+# name: test_case_text[new case]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  June 2
+  Jane Doe has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  
+  
+  NEW CASES IN THE SPREADSHEET
+  ----------------------------
+  
+  June 2
+  Jane Doe has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  '''
+# ---
+# name: test_case_text[new hearing]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe has an IH scheduled for August 11 at 9 AM.
+  No hearing was previously on file.
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  No hearings in the next 60 days. Next up: Jane Doe, August 11.
+  '''
+# ---
+# name: test_case_text[next hearing is past the window]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  No hearings in the next 60 days. Next up: Ana Ruiz, January 4, 2027.
+  '''
+# ---
+# name: test_case_text[not found]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  
+  
+  NEEDS ATTENTION
+  ---------------
+  
+  Jane Doe, A999999999 (Venezuela) - Not found: check A-Number and nationality
+  '''
+# ---
+# name: test_case_text[note on a changed case]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe had their IH moved 165 days earlier, to June 2 at 8:30 AM.
+  Was November 14.
+  26 Federal Plaza with Judge Roe.
+  Note: Needs interpreter.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Jane Doe has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  Note: Needs interpreter.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[note on a new case]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  June 2
+  Jane Doe has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  Note: Needs interpreter.
+  
+  
+  NEW CASES IN THE SPREADSHEET
+  ----------------------------
+  
+  June 2
+  Jane Doe has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  Note: Needs interpreter.
+  A999999999 (Venezuela)
+  '''
+# ---
+# name: test_case_text[same-day move names the time, not the date]
+  '''
+  CHANGES
+  -------
+  
+  Maria Gonzalez's IH is now on June 2 at 8:30 AM.
+  Was 10 AM.
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Maria Gonzalez has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[temporary failure]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  
+  
+  This case couldn't be checked today because ACIS was unavailable: Elena Vasquez (A999999999, Venezuela). They'll be tried again tomorrow.
+  '''
+# ---
+# name: test_case_text[type changed]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe's IH is on June 2 at 8:30 AM.
+  Was an MCH.
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Jane Doe has an IH in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[unavailable case is left out]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe had their IH moved 35 days earlier, to May 26 at 8:30 AM.
+  Was June 30.
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * May 26
+  Jane Doe has an IH in 3 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---
+# name: test_case_text[unchanged case on the last day of the window]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  July 22
+  Ana Ruiz has an IH in 2 months, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  '''
+# ---
+# name: test_case_text[unchanged case]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  May 26
+  Fatima Al-Rashid has an MCH in 3 days, 9 AM at 201 Varick Street with Judge Okafor.
+  '''
+# ---
+# name: test_case_text[unknown hearing type]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe's Hearing is on June 2 at 8:30 AM.
+  26 Federal Plaza with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Jane Doe has a Hearing in 10 days, 8:30 AM at 26 Federal Plaza with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---

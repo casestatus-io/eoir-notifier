@@ -1,0 +1,26 @@
+.sheet-list {
+  min-width: 600px;
+}
+
+.organization {
+  margin-block-start: var(--space-l);
+}
+
+.organization__usage {
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+
+  &[data-tone="warn"] {
+    color: var(--color-warn-ink);
+  }
+
+  &[data-tone="over"] {
+    color: var(--color-danger);
+  }
+
+  & .meter {
+    block-size: 4px;
+    margin-block-start: var(--space-3xs);
+  }
+}
