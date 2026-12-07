@@ -134,27 +134,29 @@ function RunChart({ series, liveId, liveStartedAt }: Props) {
           Failed
         </li>
       </ul>
-      <table className="visually-hidden">
-        <caption>Daily runs, last 30 days</caption>
-        <thead>
-          <tr>
-            <th>Started</th>
-            <th>Duration</th>
-            <th>Cases</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((p) => (
-            <tr key={p.id}>
-              <td>{formatDateTime(p.startedAt)}</td>
-              <td>{formatDuration(p.hours * 3600)}</td>
-              <td>{formatCount(p.cases)}</td>
-              <td>{STATUS_LABELS[p.status]}</td>
+      <div className="visually-hidden">
+        <table>
+          <caption>Daily runs, last 30 days</caption>
+          <thead>
+            <tr>
+              <th>Started</th>
+              <th>Duration</th>
+              <th>Cases</th>
+              <th>Status</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((p) => (
+              <tr key={p.id}>
+                <td>{formatDateTime(p.startedAt)}</td>
+                <td>{formatDuration(p.hours * 3600)}</td>
+                <td>{formatCount(p.cases)}</td>
+                <td>{STATUS_LABELS[p.status]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
