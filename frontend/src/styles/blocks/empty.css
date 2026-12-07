@@ -1,0 +1,21 @@
+.empty {
+  padding: var(--space-3xl) var(--space-m);
+  text-align: center;
+  color: var(--color-muted);
+
+  & > .icon {
+    color: var(--color-subtle);
+    margin-block-end: var(--space-xs);
+  }
+}
+
+.empty__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  margin-block-end: var(--space-3xs);
+}
+
+.empty__action {
+  margin-block-start: var(--space-m);
+}

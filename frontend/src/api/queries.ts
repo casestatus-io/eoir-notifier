@@ -56,20 +56,17 @@ export const systemQuery = () => ({ ...getSystemOptions(), staleTime: STALE_MS }
 
 const hasActive = (data: ListRunsResponse) => data.active != null;
 
-/** Select from the active run, polled for the header; `active` comes back whatever the limit. */
-export function useActiveRun<T>(select: (data: ListRunsResponse) => T): T | undefined {
-  return useQuery({
-    ...listRunsOptions({ query: { limit: 1 } }),
-    refetchInterval: (query) => pollRuns(query.state.data),
-    select,
-  }).data;
-}
-
 const ACTIVE_REASON = "A run is already active";
 
 /** Return props that disable a run-starting button while a run is active or `pending`. */
 export function useRunBlocked(pending = false): { disabled: boolean; title: string | undefined } {
-  const blocked = useActiveRun(hasActive) ?? false;
+  // `active` comes back whatever the limit
+  const blocked =
+    useQuery({
+      ...listRunsOptions({ query: { limit: 1 } }),
+      refetchInterval: (query) => pollRuns(query.state.data),
+      select: hasActive,
+    }).data ?? false;
   return { disabled: blocked || pending, title: blocked ? ACTIVE_REASON : undefined };
 }
 
@@ -136,6 +133,8 @@ export function useRefreshCounts() {
     onSuccess: (page) => {
       queryClient.setQueryData(listSheetsQueryKey(), page);
       toast("Counts refreshed");
+      // total cases sums sheet counts
+      return queryClient.invalidateQueries({ queryKey: getRunStatsQueryKey() });
     },
   });
 }

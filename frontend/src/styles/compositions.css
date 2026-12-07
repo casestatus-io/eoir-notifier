@@ -38,6 +38,10 @@
   --cluster-space: var(--space-xs);
 }
 
+.cluster[data-align="baseline"] {
+  align-items: baseline;
+}
+
 .cluster[data-justify="end"] {
   justify-content: flex-end;
 }

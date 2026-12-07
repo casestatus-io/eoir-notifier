@@ -1,7 +1,7 @@
 .meter {
   block-size: 6px;
   border-radius: var(--radius-xs);
-  background: var(--meter-track, var(--color-track));
+  background: var(--color-border);
   overflow: hidden;
 }
 
@@ -12,7 +12,7 @@
 
 .meter__fill {
   block-size: 100%;
-  background: var(--color-accent);
+  background: var(--color-ink);
 }
 
 .meter[data-tone="warn"] .meter__fill {

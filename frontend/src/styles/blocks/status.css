@@ -1,16 +1,21 @@
 .status {
-  font-weight: var(--weight-medium);
   color: var(--color-muted);
   vertical-align: middle;
 }
 
+.status[data-status="running"],
+.status[data-status="failed"],
+.status[data-status="skipped"] {
+  font-weight: var(--weight-medium);
+}
+
 .status[data-status="running"] {
-  color: var(--color-accent);
+  color: var(--color-ink);
 }
 
 .status[data-status="completed"],
 .status[data-status="done"] {
-  color: var(--color-success);
+  color: var(--color-ink-soft);
 }
 
 .status[data-status="failed"] {

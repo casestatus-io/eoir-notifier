@@ -1,25 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeRun } from "../test/fixtures";
-import { runBadge, sheetsSummary, tabTitle } from "./runs";
-
-describe("tabTitle", () => {
-  it("is the app name with no active run", () => {
-    expect(tabTitle(null)).toBe("EOIR Notifier Admin");
-  });
-
-  it("carries a running run's sheet progress", () => {
-    const run = makeRun({ status: "running", n_sheets: 40, n_done: 11, n_failed: 1 });
-    expect(tabTitle(run)).toBe("Running 12/40 - EOIR Notifier Admin");
-  });
-
-  it("shows a queued run", () => {
-    expect(tabTitle(makeRun({ status: "queued" }))).toBe("Queued - EOIR Notifier Admin");
-  });
-
-  it("shows cancelling once a cancel is requested", () => {
-    expect(tabTitle(makeRun({ status: "running", cancel_requested: true }))).toBe("Cancelling - EOIR Notifier Admin");
-  });
-});
+import { runBadge, sheetsSummary } from "./runs";
 
 describe("runBadge", () => {
   it("shows none on a daily run", () => {

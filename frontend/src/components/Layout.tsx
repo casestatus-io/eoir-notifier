@@ -1,13 +1,7 @@
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { Plus, Settings, Unplug } from "lucide-react";
-import { useEffect } from "react";
-import type { ListRunsResponse } from "../api/gen";
-import { useActiveRun, useRunBlocked } from "../api/queries";
-import { tabTitle } from "../lib/runs";
-import { NewRunProvider, useNewRun } from "./NewRunDialog";
+import { Settings, Unplug } from "lucide-react";
+import { NewRunButton, NewRunProvider } from "./NewRunDialog";
 import { useDisconnected } from "./useDisconnected";
-
-const selectTitle = (data: ListRunsResponse) => tabTitle(data.active);
 
 export function Layout() {
   const navigate = useNavigate();
@@ -26,17 +20,10 @@ export function Layout() {
 }
 
 function SiteHeader() {
-  const title = useActiveRun(selectTitle);
-  const blocked = useRunBlocked();
-  const openNewRun = useNewRun();
   const disconnected = useDisconnected();
   const pathname = useLocation({ select: (l) => l.pathname });
   // a run page belongs to Runs
   const inRuns = pathname === "/" || pathname.startsWith("/runs/");
-
-  useEffect(() => {
-    document.title = title ?? tabTitle(null);
-  }, [title]);
 
   return (
     <header className="site-header">
@@ -68,15 +55,7 @@ function SiteHeader() {
               Disconnected
             </span>
           )}
-          <button
-            type="button"
-            className="btn"
-            {...blocked}
-            onClick={() => openNewRun()}
-          >
-            <Plus className="icon" aria-hidden="true" />
-            New run
-          </button>
+          <NewRunButton />
           <Link
             to="/system"
             className="icon-link site-header__system"

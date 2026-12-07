@@ -76,7 +76,7 @@ function PauseButton({ paused }: { paused: boolean }) {
       disabled={setPaused.isPending}
       onClick={() => setPaused.mutate({ body: { paused: !paused } })}
     >
-      {paused ? "Resume all schedules" : "Pause all schedules"}
+      {paused ? "Resume all" : "Pause all"}
     </button>
   );
 }

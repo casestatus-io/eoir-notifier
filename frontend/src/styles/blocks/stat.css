@@ -1,18 +1,13 @@
 .stats-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-l);
-  align-items: stretch;
+  gap: var(--space-l) var(--space-2xl);
 }
 
 .stat {
-  flex: 0 0 200px;
-  padding: var(--space-m-l);
-  border-radius: var(--radius-l);
-  background: var(--color-surface-muted);
+  flex: none;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: var(--space-3xs);
 }
 
@@ -24,6 +19,7 @@
 .stat__value {
   font-size: var(--text-stat);
   font-weight: var(--weight-semibold);
+  line-height: 1.2;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }

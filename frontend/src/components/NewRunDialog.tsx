@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { createContext, type FormEvent, type ReactNode, useCallback, useContext, useState } from "react";
 import type { Mode, RunDetail } from "../api/gen";
 import { sheetsQuery, useRunBlocked, useStartRun } from "../api/queries";
@@ -12,6 +13,18 @@ const NewRunContext = createContext<(preset?: NewRunPreset) => void>(() => {});
 /** Return a function that opens the New run dialog, optionally with a sheet and mode preselected. */
 export function useNewRun() {
   return useContext(NewRunContext);
+}
+
+/** Render the button that opens the New run dialog. */
+export function NewRunButton() {
+  const blocked = useRunBlocked();
+  const openNewRun = useNewRun();
+  return (
+    <button type="button" className="btn" {...blocked} onClick={() => openNewRun()}>
+      <Plus className="icon" aria-hidden="true" />
+      New run
+    </button>
+  );
 }
 
 const MODES: { value: Mode; label: string; hint: string }[] = [

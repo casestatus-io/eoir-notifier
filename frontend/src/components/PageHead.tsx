@@ -3,12 +3,20 @@ import { Play } from "lucide-react";
 import type { ReactNode } from "react";
 import { scheduleQuery, useSetPaused } from "../api/queries";
 
-/** Render the paused-schedule banner when scheduled runs are paused, then a page's heading row. */
-export function PageHead({ children }: { children: ReactNode }) {
+/** Render the paused-schedule banner when scheduled runs are paused, then a page's heading row under its `back` link. */
+export function PageHead({ back, children }: { back?: ReactNode; children: ReactNode }) {
+  const head = <div className="page-head cluster">{children}</div>;
   return (
     <>
       <PausedBanner />
-      <div className="page-head cluster">{children}</div>
+      {back ? (
+        <div className="flow" data-space="small">
+          {back}
+          {head}
+        </div>
+      ) : (
+        head
+      )}
     </>
   );
 }

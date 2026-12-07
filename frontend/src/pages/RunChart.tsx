@@ -80,13 +80,7 @@ function RunChart({ series, liveId, liveStartedAt }: Props) {
       ? { id: liveId, startedAt: liveStartedAt, hours: (secondsSince(liveStartedAt, now) ?? 0) / 3600, cases: null, status: "running" }
       : null;
   const points = live ? [...daily.points, live] : daily.points;
-  if (!points.length) {
-    return (
-      <div className="chart" data-empty>
-        <p className="muted">No daily runs in the last 30 days.</p>
-      </div>
-    );
-  }
+  if (!points.length) return null;
   const hourTicks = ticks(Math.max(daily.maxHours, live?.hours ?? 0), 1);
   const { caseTicks } = daily;
   return (

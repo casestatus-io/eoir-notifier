@@ -4,13 +4,6 @@
   min-height: 130px;
 }
 
-.chart[data-empty] {
-  display: grid;
-  place-items: center;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-l);
-}
-
 .chart__plot {
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;

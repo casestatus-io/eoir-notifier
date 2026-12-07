@@ -19,7 +19,6 @@ import {
   formatDateTime,
   formatDuration,
   formatDurationPrecise,
-  formatLeft,
   formatPercent,
   plural,
 } from "../lib/format";
@@ -55,15 +54,21 @@ function RunView({ run }: { run: RunDetail }) {
   const path = { run_id: run.id };
   return (
     <div className="flow">
-      <PageHead>
-        <Link to="/" className="icon-link page-head__back" aria-label="Back to runs">
-          <ArrowLeft className="icon" data-size="large" aria-hidden="true" />
-        </Link>
-        <h1 className="page-title">{formatDateTime(run.started_at ?? run.created_at)}</h1>
-        <span className="cluster grow" data-space="small" aria-live="polite">
-          <Status status={status} />
-          {badge && <Badge>{badge}</Badge>}
-        </span>
+      <PageHead
+        back={
+          <Link to="/" className="icon-link page-head__back with-icon small" data-space="small" aria-label="Back to runs">
+            <ArrowLeft className="icon" aria-hidden="true" />
+            Runs
+          </Link>
+        }
+      >
+        <div className="cluster grow" data-align="baseline">
+          <h1 className="page-title">{formatDateTime(run.started_at ?? run.created_at)}</h1>
+          <span className="cluster" data-space="small" data-align="baseline" aria-live="polite">
+            <Status status={status} />
+            {badge && <Badge>{badge}</Badge>}
+          </span>
+        </div>
         {!active && run.n_failed > 1 && (
           <button type="button" className="btn" {...blocked} onClick={() => retryFailed.mutate({ path })}>
             <RotateCcw className="icon" aria-hidden="true" />
@@ -71,7 +76,7 @@ function RunView({ run }: { run: RunDetail }) {
           </button>
         )}
         {active && status !== "cancelling" && (
-          <button type="button" className="btn" data-tone="danger" onClick={() => setConfirming(true)}>
+          <button type="button" className="btn" onClick={() => setConfirming(true)}>
             Cancel
           </button>
         )}
@@ -163,6 +168,11 @@ function sheetCases(s: SheetRunView): string | null {
   return formatCount(s.cases_total);
 }
 
+/** Return a done sheet's duration, or null when its status should show instead. */
+function sheetTime(s: SheetRunView): string | null {
+  return s.state === "done" && s.duration_seconds != null ? formatDurationPrecise(s.duration_seconds) : null;
+}
+
 function SheetTable({
   run,
   canRetry,
@@ -175,19 +185,21 @@ function SheetTable({
   onRetry: (spreadsheetId: string) => void;
 }) {
   const sends = run.mode === "normal";
+  const retryable = canRetry && run.sheets.some((s) => s.state === "failed");
   return (
     <div className="table-scroll">
-      <table className="table" data-density="compact">
+      <table className="table" data-density="compact" data-narrow="stack">
         <thead>
           <tr>
             <th>Sheet</th>
-            <th>Status</th>
             <th className="numeric">Cases</th>
             <th className="numeric">Emails</th>
-            <th className="numeric">Time</th>
-            <th className="table__action">
-              <span className="visually-hidden">Actions</span>
-            </th>
+            <th className="numeric">Duration</th>
+            {retryable && (
+              <th className="table__action">
+                <span className="visually-hidden">Actions</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -195,42 +207,58 @@ function SheetTable({
             const finished = s.state === "done" || s.state === "failed";
             const cases = sheetCases(s);
             const running = s.state === "running";
-            const percent = running ? casesPercent(s) : null;
+            const emails = sends && finished ? formatCount(s.emails_sent) : null;
+            const time = sheetTime(s);
             return (
               <tr key={s.spreadsheet_id} data-current={running || undefined}>
                 <td>
                   <div className="with-icon" data-space="small">
-                    <span className="strong">{s.label ?? "Removed sheet"}</span>
+                    <span className="strong truncate">{s.label ?? "Removed sheet"}</span>
                     <SheetLink spreadsheetId={s.spreadsheet_id} label={s.label ?? "removed sheet"} />
                   </div>
-                  {s.organization_name && <div className="small muted">{s.organization_name}</div>}
+                  {s.organization_name && <div className="small muted truncate">{s.organization_name}</div>}
                 </td>
-                <td>
-                  <Status status={s.state} title={s.skip_reason ?? undefined} percent={percent} />
-                </td>
-                <td className="numeric" data-muted={cases == null || undefined}>
+                <td
+                  className="numeric"
+                  data-muted={cases == null || undefined}
+                  data-empty={cases == null || undefined}
+                  data-unit={cases === "1" ? "case" : "cases"}
+                >
                   {cases ?? DASH}
                 </td>
-                <td className="numeric" data-muted={!(sends && finished) || undefined}>
-                  {sends && finished ? formatCount(s.emails_sent) : DASH}
+                <td
+                  className="numeric"
+                  data-muted={emails == null || undefined}
+                  data-empty={emails == null || undefined}
+                  data-unit={s.emails_sent === 1 ? "email" : "emails"}
+                >
+                  {emails ?? DASH}
                 </td>
-                <td className="numeric" data-muted={running || s.duration_seconds == null || undefined}>
-                  {running ? (formatLeft(s.seconds_left) ?? DASH) : formatDurationPrecise(s.duration_seconds)}
-                </td>
-                <td className="numeric table__action">
-                  {canRetry && s.state === "failed" && (
-                    <button
-                      type="button"
-                      className="btn"
-                      data-size="small"
-                      {...blocked}
-                      onClick={() => onRetry(s.spreadsheet_id)}
-                      aria-label={`Retry ${s.label ?? "sheet"}`}
-                    >
-                      Retry
-                    </button>
+                <td className="numeric">
+                  {time ?? (
+                    <Status
+                      status={s.state}
+                      title={s.skip_reason ?? undefined}
+                      percent={running ? casesPercent(s) : null}
+                    />
                   )}
                 </td>
+                {retryable && (
+                  <td className="numeric table__action">
+                    {s.state === "failed" && (
+                      <button
+                        type="button"
+                        className="btn"
+                        data-size="small"
+                        {...blocked}
+                        onClick={() => onRetry(s.spreadsheet_id)}
+                        aria-label={`Retry ${s.label ?? "sheet"}`}
+                      >
+                        Retry
+                      </button>
+                    )}
+                  </td>
+                )}
               </tr>
             );
           })}

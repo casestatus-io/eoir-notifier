@@ -1,17 +1,16 @@
 .run-strip {
   padding: var(--space-s-m) var(--space-m);
   border-radius: var(--radius-l);
-  border: 1px solid var(--color-accent-border);
-  background: var(--color-accent-soft);
-  --meter-track: var(--color-accent-track);
+  background: var(--color-surface-muted);
 }
 
 .run-strip__status .status {
-  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink);
 }
 
 .run-strip__status:hover .status {
-  color: var(--color-accent-hover);
+  text-decoration: underline;
 }
 
 .run-strip__cancel {
@@ -19,8 +18,12 @@
   background: none;
   border: 0;
   padding: 0;
-  color: var(--color-danger);
+  color: var(--color-ink-soft);
   cursor: pointer;
+
+  &:hover {
+    color: var(--color-danger);
+  }
 }
 
 .progress-line {

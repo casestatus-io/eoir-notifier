@@ -17,19 +17,11 @@
 
 .row[data-layout="sheet"] {
   grid-template-columns: minmax(0, 1fr) 120px 110px 120px;
-
-  &:hover {
-    background: var(--color-hover);
-  }
 }
 
 .row[data-organization] {
   align-items: start;
   border-block-end-color: var(--color-border);
-
-  &:hover {
-    background: none;
-  }
 }
 
 .row[data-head] {
@@ -38,12 +30,45 @@
   color: var(--color-muted);
   border-block-end: 0;
   padding-block-end: 0;
-
-  &:hover {
-    background: none;
-  }
 }
 
 .row__name {
   min-width: 0;
+}
+
+/* Narrow: label and value share the line; a schedule entry takes two */
+@media (width < 40rem) {
+  .row[data-layout="kv"] {
+    display: flex;
+
+    & dt {
+      flex: none;
+      margin-inline-end: auto;
+    }
+
+    & dd {
+      text-align: end;
+      overflow-wrap: anywhere;
+    }
+
+    & dd:empty {
+      display: none;
+    }
+  }
+
+  .row[data-layout="schedule"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    & dd:nth-of-type(1) {
+      grid-area: 2 / 1;
+    }
+
+    & dd:nth-of-type(n + 2) {
+      justify-self: end;
+    }
+
+    & dd:nth-of-type(odd) {
+      color: var(--color-muted);
+    }
+  }
 }

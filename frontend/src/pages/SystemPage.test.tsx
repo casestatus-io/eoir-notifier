@@ -22,8 +22,8 @@ function makeSystem(paused: boolean): SystemInfo {
 }
 
 it.each([
-  { paused: false, button: "Pause all schedules" },
-  { paused: true, button: "Resume all schedules" },
+  { paused: false, button: "Pause all" },
+  { paused: true, button: "Resume all" },
 ])("$button", async ({ paused, button }) => {
   const seen = stubApi({
     "GET /api/system": makeSystem(paused),

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Calendar } from "lucide-react";
+import { Calendar, CalendarClock } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import type { RunSummary } from "../api/gen";
 import { runsQuery, scheduleQuery, statsQuery } from "../api/queries";
@@ -8,6 +8,7 @@ import { Badge } from "../components/Badge";
 import { CancelDialog } from "../components/CancelDialog";
 import { EmptyState } from "../components/EmptyState";
 import { PercentMeter } from "../components/Meter";
+import { NewRunButton } from "../components/NewRunDialog";
 import { PageHead } from "../components/PageHead";
 import { RunMeter } from "../components/RunMeter";
 import { Status } from "../components/Status";
@@ -20,32 +21,53 @@ const RunChart = lazy(() => import("./RunChart"));
 export function RunsPage() {
   const runs = useQuery(runsQuery());
   const active = runs.data?.active;
+  const empty = runs.data != null && !active && !runs.data.runs.length;
   return (
     <div className="flow">
       <PageHead>
         <h1 className="page-title grow">Runs</h1>
-        <NextRun />
+        {!empty && <NextRun />}
       </PageHead>
       {active && <ActiveRun run={active} />}
-      <RunStats active={active} />
+      {!empty && <RunStats active={active} />}
       {runs.isError && !runs.data && <EmptyState>Couldn't load runs.</EmptyState>}
-      {runs.data && <RunsTable runs={runs.data.runs} />}
+      {empty ? <NoRuns /> : runs.data && <RunsTable runs={runs.data.runs} />}
     </div>
   );
 }
 
-function NextRun() {
+/** Return the next scheduled run's start, or null when none is scheduled. */
+function useNextRun(): string | null {
   const schedule = useQuery(scheduleQuery()).data;
-  if (!schedule || schedule.paused || !schedule.entries.length) return null;
+  if (!schedule || schedule.paused) return null;
   const next = schedule.entries
     .map((e) => e.next_run_at)
     .filter((at): at is string => at != null)
     .sort()[0];
+  return next ? formatUpcoming(next) : null;
+}
+
+function NextRun() {
+  const next = useNextRun();
+  if (!next) return null;
   return (
     <span className="with-icon muted">
       <Calendar className="icon" aria-hidden="true" />
-      Next run {formatUpcoming(next)}
+      Next run {next}
     </span>
+  );
+}
+
+function NoRuns() {
+  const next = useNextRun();
+  return (
+    <EmptyState
+      icon={<CalendarClock className="icon" data-size="xlarge" aria-hidden="true" />}
+      title="No runs yet"
+      action={<NewRunButton />}
+    >
+      {next ? `The first scheduled run starts ${next}.` : "No runs are scheduled."}
+    </EmptyState>
   );
 }
 
@@ -87,10 +109,12 @@ function RunStats({ active }: { active: RunSummary | null | undefined }) {
         <span className="stat__label">Total cases</span>
         <span className="stat__value">{formatCount(stats?.total_cases)}</span>
       </div>
-      <div className="stat">
-        <span className="stat__label">Avg daily run, 30 days</span>
-        <span className="stat__value">{formatDuration(stats?.average_daily_seconds)}</span>
-      </div>
+      {stats?.average_daily_seconds != null && (
+        <div className="stat">
+          <span className="stat__label">Avg daily run, 30 days</span>
+          <span className="stat__value">{formatDuration(stats.average_daily_seconds)}</span>
+        </div>
+      )}
       <Suspense fallback={<div className="chart" />}>
         <RunChart series={stats?.series} liveId={live?.id} liveStartedAt={live?.started_at} />
       </Suspense>
@@ -99,7 +123,6 @@ function RunStats({ active }: { active: RunSummary | null | undefined }) {
 }
 
 function RunsTable({ runs }: { runs: RunSummary[] }) {
-  if (!runs.length) return <EmptyState>No runs yet.</EmptyState>;
   return (
     <div className="table-scroll">
       <table className="table">
@@ -120,9 +143,7 @@ function RunsTable({ runs }: { runs: RunSummary[] }) {
             return (
               <tr key={run.id}>
                 <td>
-                  <Link to="/runs/$runId" params={{ runId: String(run.id) }} className="table__link">
-                    <Status status={displayStatus(run)} />
-                  </Link>
+                  <Status status={displayStatus(run)} />
                   {badge && <Badge>{badge}</Badge>}
                 </td>
                 <td>

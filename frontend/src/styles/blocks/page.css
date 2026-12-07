@@ -7,7 +7,7 @@
 }
 
 .page-head__back {
-  margin-inline-end: calc(var(--space-3xs) * -1);
+  align-self: start;
 }
 
 .page-title {

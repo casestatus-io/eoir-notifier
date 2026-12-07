@@ -10,7 +10,7 @@
   --text-xl: 18px;
   --text-2xl: 20px;
   --text-3xl: 22px;
-  --text-stat: 30px;
+  --text-stat: 28px;
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -32,6 +32,7 @@
   --icon-s: 14px;
   --icon-m: 16px;
   --icon-l: 18px;
+  --icon-xl: 24px;
 
   --radius-xs: 3px;
   --radius-s: 6px;
@@ -51,19 +52,15 @@
   --color-border: #e4e6ea;
   --color-border-soft: #eef0f3;
   --color-control-border: #d5d9e0;
-  --color-track: #e9ecf1;
 
   --color-accent: #2457d6;
   --color-accent-hover: #173e9e;
   --color-accent-soft: #f5f8ff;
-  --color-accent-border: #c9d6f5;
-  --color-accent-track: #dce5f9;
 
-  --color-run: var(--color-accent);
-  --color-run-light: #9db4ee;
+  --color-run: var(--color-ink-soft);
+  --color-run-light: #b4bac5;
   --color-cases: var(--color-warn);
 
-  --color-success: #1f7a4d;
   --color-danger: #c4321f;
   --color-danger-hover: #a82a1a;
   --color-danger-soft: #fdf1ee;
@@ -77,6 +74,7 @@
   --shadow-dialog: 0 12px 32px rgb(0 0 0 / 0.18);
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.08);
   --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent);
+  --focus-ring-inset: inset 0 0 0 2px var(--color-accent);
 
   --page-width: 1040px;
   --header-height: 56px;

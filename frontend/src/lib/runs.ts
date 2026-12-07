@@ -7,8 +7,6 @@ import type {
 } from "../api/gen";
 import { formatCount } from "./format";
 
-const APP_NAME = "EOIR Notifier Admin";
-
 export const MODE_LABELS: Record<Mode, string> = {
   normal: "Normal",
   dry_run: "Dry run",
@@ -87,17 +85,6 @@ export function sheetsSummary(run: RunSummary): {
     };
   if (run.n_done === run.n_sheets) return { text: total, failed: false };
   return { text: `${formatCount(run.n_done)} of ${total}`, failed: false };
-}
-
-/** Return the tab title, carrying the active run's status, such as "Running 4/6". */
-export function tabTitle(active: RunSummary | null | undefined): string {
-  if (!active) return APP_NAME;
-  const status = displayStatus(active);
-  const progress =
-    status === "running" && active.n_sheets
-      ? ` ${finishedSheets(active)}/${active.n_sheets}`
-      : "";
-  return `${STATUS_LABELS[status].replace("…", "")}${progress} - ${APP_NAME}`;
 }
 
 /** Describe a run's failure outside any sheet. */
