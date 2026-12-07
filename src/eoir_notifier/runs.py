@@ -65,6 +65,18 @@ class Run(_Base):
     status: RunStatus = RunStatus.QUEUED
     cancel_requested: bool = False
     error_type: str | None = None
+    # seconds spent failed before retries
+    idle_seconds: float = 0
+
+    def active_seconds(self, at: dt.datetime) -> float | None:
+        """Return the seconds from the start to `at`, less the time spent failed before retries."""
+        if self.started_at is None:
+            return None
+        return (at - self.started_at).total_seconds() - self.idle_seconds
+
+    @property
+    def duration_seconds(self) -> float | None:
+        return self.active_seconds(self.finished_at) if self.finished_at else None
 
 
 class SheetRun(_Base):
@@ -79,6 +91,12 @@ class SheetRun(_Base):
     n_errors: int | None = None
     emails_sent: int = 0
     error_type: str | None = None
+
+
+class SheetAttempt(msgspec.Struct, frozen=True):
+    spreadsheet_id: str
+    error_type: str | None
+    finished_at: dt.datetime | None
 
 
 class SheetCount(msgspec.Struct, frozen=True):

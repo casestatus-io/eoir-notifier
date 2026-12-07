@@ -54,6 +54,7 @@ export type RunDetail = {
     error_type: string | null;
     finished_at: string | null;
     id: number;
+    idle_seconds: number;
     mode: Mode;
     n_cancelled: number;
     n_changes: number;
@@ -114,6 +115,7 @@ export type RunSummary = {
     error_type: string | null;
     finished_at: string | null;
     id: number;
+    idle_seconds: number;
     mode: Mode;
     n_cancelled: number;
     n_changes: number;
@@ -175,9 +177,18 @@ export type SettingsView = {
 };
 
 /**
+ * SheetAttemptView
+ */
+export type SheetAttemptView = {
+    error_type: string | null;
+    finished_at: string | null;
+};
+
+/**
  * SheetRunView
  */
 export type SheetRunView = {
+    attempts: Array<SheetAttemptView>;
     cases_done: number;
     cases_total: number | null;
     duration_seconds: number | null;

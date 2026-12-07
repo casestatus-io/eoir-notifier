@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -14,6 +14,7 @@ from sqlspec.adapters.aiosqlite import AiosqliteConfig
 from eoir_notifier.runs import (
     Run,
     RunStatus,
+    SheetAttempt,
     SheetCount,
     SheetRun,
     SheetStatus,
@@ -35,6 +36,11 @@ SELECT_ACTIVE_RUN = "SELECT * FROM run WHERE status IN (?, ?) ORDER BY id DESC L
 SELECT_SHEET_RUNS = (
     "SELECT * FROM sheet_run WHERE run_id IN (SELECT value FROM json_each(?))"
     " ORDER BY run_id, position"
+)
+SELECT_SHEET_ATTEMPTS = (
+    "SELECT spreadsheet_id, sheet_attempt.error_type, sheet_attempt.finished_at"
+    " FROM sheet_attempt JOIN sheet_run ON sheet_run.id = sheet_attempt.sheet_run_id"
+    " WHERE run_id = ? ORDER BY sheet_attempt.id"
 )
 SELECT_SHEET_COUNTS = "SELECT * FROM sheet_count"
 
@@ -87,6 +93,8 @@ class RunData:
     sheets: dict[int, list[SheetRun]]
     counts: dict[str, SheetCount]
     active: Run | None = None
+    # failed attempts by spreadsheet ID; loaded for a single run only
+    attempts: dict[str, list[SheetAttempt]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -153,13 +161,18 @@ class RunStore:
             return _run(await db.select_one_or_none(SELECT_ACTIVE_RUN, *ACTIVE))
 
     async def start_run(self, run_id: int) -> Run:
+        now = iso(dt.datetime.now(dt.UTC))
         async with self._session() as db:
             run = _run(
                 await db.select_one_or_none(
                     "UPDATE run SET status = ?, started_at = coalesce(started_at, ?),"
+                    # a finished run is starting a retry: the time since is idle
+                    " idle_seconds = idle_seconds + coalesce("
+                    "(julianday(?) - julianday(finished_at)) * 86400, 0),"
                     " finished_at = NULL, error_type = NULL WHERE id = ? RETURNING *",
                     str(RunStatus.RUNNING),
-                    iso(dt.datetime.now(dt.UTC)),
+                    now,
+                    now,
                     run_id,
                 )
             )
@@ -225,16 +238,23 @@ class RunStore:
             )
 
     async def retry_sheets(self, run_id: int, spreadsheet_ids: Collection[str]) -> None:
-        """Requeue failed sheets, keeping deliveries."""
+        """Requeue failed sheets, keeping deliveries and a record of each failed attempt."""
+        failed = (run_id, str(SheetStatus.FAILED), json_list(spreadsheet_ids))
         async with self._session() as db, db.transaction():
+            await db.execute(
+                "INSERT INTO sheet_attempt"
+                " (sheet_run_id, error_type, cases_done, started_at, finished_at)"
+                " SELECT id, error_type, cases_done, started_at, finished_at"
+                " FROM sheet_run WHERE run_id = ? AND status = ?"
+                " AND spreadsheet_id IN (SELECT value FROM json_each(?))",
+                *failed,
+            )
             await db.execute(
                 "UPDATE sheet_run SET status = ?, error_type = NULL, started_at = NULL,"
                 " finished_at = NULL WHERE run_id = ? AND status = ?"
                 " AND spreadsheet_id IN (SELECT value FROM json_each(?))",
                 str(SheetStatus.PENDING),
-                run_id,
-                str(SheetStatus.FAILED),
-                json_list(spreadsheet_ids),
+                *failed,
             )
             await db.execute(
                 "UPDATE run SET status = ?, cancel_requested = 0, error_type = NULL"
@@ -433,7 +453,14 @@ class RunStore:
     async def run(self, run_id: int) -> RunData | None:
         async with self._session() as db:
             run = _run(await db.select_one_or_none(SELECT_RUN, run_id))
-            return await _details(db, [run]) if run else None
+            if run is None:
+                return None
+            attempts: dict[str, list[SheetAttempt]] = defaultdict(list)
+            for attempt in to_list(
+                await db.select(SELECT_SHEET_ATTEMPTS, run_id), SheetAttempt
+            ):
+                attempts[attempt.spreadsheet_id].append(attempt)
+            return replace(await _details(db, [run]), attempts=attempts)
 
     async def finished_since(
         self, since: dt.datetime

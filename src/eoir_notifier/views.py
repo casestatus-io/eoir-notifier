@@ -16,6 +16,7 @@ from eoir_notifier.schemas import (
     RunPoint,
     RunStats,
     RunSummary,
+    SheetAttemptView,
     SheetRunView,
     SheetsPage,
     SheetState,
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
     from eoir_notifier.config import Config
-    from eoir_notifier.runs import Run, SheetCount, SheetRun
+    from eoir_notifier.runs import Run, SheetAttempt, SheetCount, SheetRun
 
 # before this, a run's rate is too noisy to estimate from
 RATE_WARMUP = dt.timedelta(minutes=5)
@@ -103,6 +104,7 @@ def run_summary(
         started_at=run.started_at,
         finished_at=run.finished_at,
         duration_seconds=run.duration_seconds,
+        idle_seconds=run.idle_seconds,
         cases_done=totals.cases_done,
         cases_total=sum(known) if known else None,
         n_sheets=totals.n_sheets,
@@ -123,6 +125,7 @@ def run_detail(
     counts: Mapping[str, SheetCount],
     config: Config,
     *,
+    attempts: Mapping[str, Sequence[SheetAttempt]],
     at: dt.datetime,
 ) -> RunDetail:
     summary = run_summary(run, sheets, counts, at=at)
@@ -158,6 +161,10 @@ def run_detail(
                 finished_at=sheet.finished_at,
                 duration_seconds=sheet.duration_seconds,
                 seconds_left=left,
+                attempts=[
+                    SheetAttemptView(error_type=a.error_type, finished_at=a.finished_at)
+                    for a in attempts.get(sheet.spreadsheet_id, [])
+                ],
             )
         )
     return RunDetail(**msgspec.structs.asdict(summary), sheets=views)
@@ -238,13 +245,11 @@ def _seconds_left(
 
 def _rate(run: Run, sheets: Sequence[SheetRun], at: dt.datetime) -> float | None:
     """Return the run's cases per second. None while it warms up."""
-    if run.started_at is None:
-        return None
-    elapsed = at - run.started_at
+    elapsed = run.active_seconds(at)
     done = Totals.of(sheets).cases_done
-    if elapsed < RATE_WARMUP or not done:
+    if elapsed is None or elapsed < RATE_WARMUP.total_seconds() or not done:
         return None
-    return done / elapsed.total_seconds()
+    return done / elapsed
 
 
 def _current_sheet(run: Run, sheets: Sequence[SheetRun]) -> SheetRun | None:
@@ -258,7 +263,6 @@ def _label(
     labels: Mapping[str, str | None],
     counts: Mapping[str, SheetCount],
 ) -> str | None:
-    """Pick the config label, else the saved title, else a short id; None when all are unknown."""
     if label := labels.get(spreadsheet_id):
         return label
     if count := counts.get(spreadsheet_id):

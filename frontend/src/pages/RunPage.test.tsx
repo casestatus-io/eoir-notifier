@@ -108,3 +108,9 @@ it("shows percent done for a running run and its running sheet", async () => {
   expect(screen.getByText("~54m left")).toBeInTheDocument();
   expect(within(screen.getByRole("row", { name: /Detained/ })).getByText("20%")).toBeInTheDocument();
 });
+
+it("lists a retried sheet's earlier failures", async () => {
+  const retried = makeSheetRun({ attempts: [{ error_type: "SendError", finished_at: "2026-12-05T10:15:00Z" }] });
+  show(makeRun({ sheets: [retried] }));
+  expect(await screen.findByText(/^Failed .+: SendError$/)).toBeInTheDocument();
+});

@@ -15,6 +15,7 @@ export function makeRun(overrides: Partial<RunDetail> = {}): RunDetail {
     started_at: T0,
     finished_at: "2026-12-05T12:29:00Z",
     duration_seconds: 8460,
+    idle_seconds: 0,
     cases_done: 300,
     cases_total: 300,
     n_sheets: 3,
@@ -50,6 +51,7 @@ export function makeSheetRun(overrides: Partial<SheetRunView> = {}): SheetRunVie
     finished_at: "2026-12-05T10:15:00Z",
     duration_seconds: 420,
     seconds_left: null,
+    attempts: [],
     ...overrides,
   };
 }
