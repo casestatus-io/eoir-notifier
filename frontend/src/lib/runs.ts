@@ -52,7 +52,6 @@ export function runBadge(
   return run.trigger === "manual" ? "Manual" : null;
 }
 
-/** Return the percent of cases done, or null while the total is unknown. */
 export function casesPercent(item: { cases_done: number; cases_total?: number | null }): number | null {
   return item.cases_total ? (item.cases_done / item.cases_total) * 100 : null;
 }

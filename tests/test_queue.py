@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import sqlite3
 
-from tests.apphelpers import (
+from tests.utils import (
     FakeRun,
     make_client,
     make_config,

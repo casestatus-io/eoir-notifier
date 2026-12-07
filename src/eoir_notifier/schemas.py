@@ -1,4 +1,4 @@
-"""API request and response bodies. Timestamps are UTC."""
+"""API request and response bodies."""
 
 from __future__ import annotations
 

@@ -36,7 +36,6 @@ export function RunsPage() {
   );
 }
 
-/** Return the next scheduled run's start, or null when none is scheduled. */
 function useNextRun(): string | null {
   const schedule = useQuery(scheduleQuery()).data;
   if (!schedule || schedule.paused) return null;

@@ -112,7 +112,6 @@ class TokenSource:
 
 
 def quote_title(title: str) -> str:
-    """Quote a worksheet title for an A1 range."""
     return "'" + title.replace("'", "''") + "'"
 
 

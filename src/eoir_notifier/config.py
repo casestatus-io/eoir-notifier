@@ -151,7 +151,6 @@ def parse_config(raw: dict, *, source: str = "config") -> Config:
 
 
 def scheduled_sheets(config: Config) -> list[str]:
-    """Return the spreadsheet_id of every enabled sheet."""
     return [s.spreadsheet_id for _, s in config.sheets() if s.enabled]
 
 

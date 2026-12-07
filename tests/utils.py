@@ -143,7 +143,6 @@ class CsrfTestClient(TestClient):
 
 
 def wait_for(condition: Callable[[], object], timeout: float = WAIT) -> Any:
-    """Poll until `condition` returns something truthy, and return it."""
     for _ in range(int(timeout / 0.02)):
         if result := condition():
             return result

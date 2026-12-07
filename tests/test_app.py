@@ -13,9 +13,9 @@ from eoir_notifier.config import ConfigError, Mode, parse_config
 from eoir_notifier.db import RunStore
 from eoir_notifier.notify import process_sheet
 from eoir_notifier.runs import RunStatus, Trigger
-from tests.apphelpers import ALL_SHEETS, FakeRun, make_client, wait_for, wait_for_run
 from tests.conftest import open_store
 from tests.fakes import TRACKED_ROW, FakeMail, eoir_api, make_sheets
+from tests.utils import ALL_SHEETS, FakeRun, make_client, wait_for, wait_for_run
 
 
 @pytest.fixture

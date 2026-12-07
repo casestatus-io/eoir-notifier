@@ -15,7 +15,6 @@ export function useNewRun() {
   return useContext(NewRunContext);
 }
 
-/** Render the button that opens the New run dialog. */
 export function NewRunButton() {
   const blocked = useRunBlocked();
   const openNewRun = useNewRun();

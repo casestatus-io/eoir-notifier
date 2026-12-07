@@ -84,7 +84,6 @@ export function formatUpcoming(value: string | Date | null | undefined, now = ne
   return formatDateTime(date);
 }
 
-/** Return the browser timezone's short name, such as "EST". */
 export function timezoneName(date = new Date()): string {
   const part = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" })
     .formatToParts(date)

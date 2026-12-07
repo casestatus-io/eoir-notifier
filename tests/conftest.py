@@ -111,7 +111,6 @@ def mail():
 
 @pytest.fixture
 def http(mail):
-    """Return the HTTP client a run sends email through."""
     return httpx2.AsyncClient(transport=fake_transport(mail=mail))
 
 

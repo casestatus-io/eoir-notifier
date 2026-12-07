@@ -3,10 +3,10 @@
 Checks cases in EOIR and sends email digests with changes and deadlines.
 
 > [!WARNING]
-> **This project currently closed for contributions.**
+> **This project is currently closed for contributions.**
 > It's open source for the sake of transparency and to help others who want to build similar tools,
 > but it's built only for my own use and I currently don't have the time to do code reviews, thorough docs, etc.
-> Unsupervised agent-writen PRs will be closed without review, and even human PRs will have to wait.
+> Unsupervised agent-writen PRs will be closed without review, and even human PRs might have to wait.
 > If you want to collaborate, feel free to email me.
 
 ## Development

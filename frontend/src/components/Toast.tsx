@@ -9,10 +9,8 @@ const DISMISS_MS = 4_000;
 
 const ToastContext = createContext<Notify>(() => {});
 
-/** Return a function that shows a transient toast. */
 export const useToast = () => useContext(ToastContext);
 
-/** Provide `useToast` and render its toasts. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());

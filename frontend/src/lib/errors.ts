@@ -4,7 +4,6 @@ export function statusOf(error: unknown): number | undefined {
   return typeof code === "number" ? code : undefined;
 }
 
-/** Return an API error's detail, else a generic message. */
 export function errorMessage(error: unknown): string {
   const detail = (error as { detail?: unknown } | null)?.detail;
   return typeof detail === "string" ? detail : "Request failed";

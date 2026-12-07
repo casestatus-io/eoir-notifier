@@ -9,7 +9,6 @@ export function Meter({ percent, tone, size }: { percent: number; tone?: Tone; s
   );
 }
 
-/** Show a short bar with its percent, for a table cell. */
 export function PercentMeter({ percent }: { percent: number }) {
   return (
     <div className="with-icon">

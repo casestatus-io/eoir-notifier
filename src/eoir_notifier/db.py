@@ -50,7 +50,6 @@ def create_config(db_path: Path) -> AiosqliteConfig:
 
 
 async def migrate(config: AiosqliteConfig) -> None:
-    """Apply pending migrations."""
     await config.migrate_up(use_logger=True, summary_only=True)
 
 
@@ -245,7 +244,6 @@ class RunStore:
             )
 
     async def sheet_runs(self, run_id: int) -> list[SheetRun]:
-        """Return the run's sheets in run order."""
         async with self._session() as db:
             rows = await db.select(SELECT_SHEET_RUNS, json_list([run_id]))
         return to_list(rows, SheetRun)

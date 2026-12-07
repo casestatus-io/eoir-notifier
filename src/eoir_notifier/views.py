@@ -204,7 +204,6 @@ def run_stats(
 
 
 def total_cases(config: Config, counts: Mapping[str, SheetCount]) -> int | None:
-    """Sum the saved case counts of enabled sheets; None when none is counted."""
     known = [
         counts[s.spreadsheet_id].case_count
         for _, s in config.sheets()
@@ -249,7 +248,6 @@ def _rate(run: Run, sheets: Sequence[SheetRun], at: dt.datetime) -> float | None
 
 
 def _current_sheet(run: Run, sheets: Sequence[SheetRun]) -> SheetRun | None:
-    """Return the sheet being processed: the first unfinished one, in run order."""
     if run.status is not RunStatus.RUNNING:
         return None
     return next((s for s in sheets if not s.status.finished), None)

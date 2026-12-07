@@ -56,7 +56,6 @@ export function renderApp(ui: ReactNode, { onStarted = () => {} }: { onStarted?:
   return renderRouter(router);
 }
 
-/** Render the app's route tree at `path`. */
 export function renderPath(path: string) {
   return renderRouter(createAppRouter(createMemoryHistory({ initialEntries: [path] })));
 }
