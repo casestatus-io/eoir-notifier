@@ -190,26 +190,34 @@ def make_sheets(cases_rows, *, recipients=(("a@example.com", ""),), keys=(KEY,))
     return sheets
 
 
+MAILGUN_API_KEY = "fake-mailgun-key"
+
+
 @dataclass
 class FakeMail:
     """Record Mailgun messages; `fail` maps an address to an exception to raise once."""
 
     messages: list[dict] = field(default_factory=list)
     fail: dict[str, BaseException] = field(default_factory=dict)
+    api_key: str = MAILGUN_API_KEY
+    n_rejected: int = 0
 
     @property
     def sent(self) -> list[str]:
         return [address for m in self.messages for address in m["data"]["to"]]
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
+        scheme, _, encoded = request.headers["authorization"].partition(" ")
+        assert scheme == "Basic"
+        auth = tuple(base64.b64decode(encoded).decode().split(":", 1))
+        if auth != ("api", self.api_key):
+            self.n_rejected += 1
+            return httpx2.Response(401, text="Forbidden")
         form = parse_qs(request.content.decode())
         data = {name: values[0] for name, values in form.items()} | {"to": form["to"]}
         (address,) = data["to"]
         if error := self.fail.pop(address, None):
             raise error
-        scheme, _, encoded = request.headers["authorization"].partition(" ")
-        assert scheme == "Basic"
-        auth = tuple(base64.b64decode(encoded).decode().split(":", 1))
         self.messages.append({"url": str(request.url), "auth": auth, "data": data})
         return httpx2.Response(200, json={"id": "fake"})
 

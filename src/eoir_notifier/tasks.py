@@ -14,6 +14,7 @@ from functools import partial
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
+import sentry_sdk
 import structlog
 from litestar.exceptions import ClientException, NotFoundException
 from litestar.status_codes import HTTP_409_CONFLICT
@@ -228,6 +229,7 @@ class Runner:
             status = await execute_run(run_id, self.services, self.process_sheet)
         except Exception as exc:
             await self.store.finish_run(run_id, RunStatus.FAILED, type(exc).__name__)
+            sentry_sdk.capture_exception(exc)
             logger.exception(
                 "run failed",
                 error_type=type(exc).__name__,

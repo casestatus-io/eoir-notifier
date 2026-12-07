@@ -10,11 +10,14 @@ from pathlib import Path
 
 import environs
 import structlog
+from environs import validate
 from litestar.logging.config import (
     LoggingConfig,
     StructLoggingConfig,
     default_structlog_standard_lib_processors,
 )
+
+not_blank = validate.Length(min=1)
 
 
 @dataclass
@@ -47,14 +50,14 @@ class Settings:
         env = environs.Env(eager=False)
         # from the working directory, not this file's
         env.read_env(".env")
-        google_key_json = env.str("GOOGLE_KEY_JSON")
+        google_key_json = env.str("GOOGLE_KEY_JSON", validate=not_blank)
         settings = cls(
             google_key={},
-            eoir_api_url=env.str("EOIR_API_URL"),
-            eoir_api_secret=env.str("EOIR_API_SECRET"),
-            mailgun_api_key=env.str("MAILGUN_API_KEY"),
-            mailgun_domain=env.str("MAILGUN_DOMAIN"),
-            email_from_address=env.str("EMAIL_FROM_ADDRESS"),
+            eoir_api_url=env.str("EOIR_API_URL", validate=not_blank),
+            eoir_api_secret=env.str("EOIR_API_SECRET", validate=not_blank),
+            mailgun_api_key=env.str("MAILGUN_API_KEY", validate=not_blank),
+            mailgun_domain=env.str("MAILGUN_DOMAIN", validate=not_blank),
+            email_from_address=env.str("EMAIL_FROM_ADDRESS", validate=not_blank),
             config_path=Path(_opt(env, "CONFIG_PATH") or cls.config_path),
             database_path=Path(_opt(env, "DATABASE_PATH") or cls.database_path),
             support_url=_opt(env, "SUPPORT_URL"),

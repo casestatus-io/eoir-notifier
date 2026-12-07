@@ -47,6 +47,14 @@ class TestFromEnv:
         with pytest.raises(environs.EnvValidationError, match=name):
             Settings.from_env()
 
+    @pytest.mark.parametrize("name", sorted(REQUIRED_ENV))
+    def test_blank_required_variable_refuses_to_start(
+        self, required_env, monkeypatch, name
+    ):
+        monkeypatch.setenv(name, "")
+        with pytest.raises(environs.EnvValidationError, match=name):
+            Settings.from_env()
+
     def test_empty_support_url_is_none(self, required_env, monkeypatch):
         # an unset repo var reaches the workflow env as ""
         monkeypatch.setenv("SUPPORT_URL", "")

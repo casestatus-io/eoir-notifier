@@ -13,12 +13,13 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
+import sentry_sdk
 import structlog
 
 from eoir_notifier import diff, eoir, quota, report, sheet
 from eoir_notifier.config import short_id
 from eoir_notifier.eoir import CaseResult, LookupStats, LookupStatus
-from eoir_notifier.mail import send_email
+from eoir_notifier.mail import is_auth_error, send_email
 from eoir_notifier.report import ReportRow
 from eoir_notifier.runs import RunStatus, SheetRun, SheetStatus
 
@@ -144,6 +145,7 @@ async def _process_sheets(
                 return True
             except Exception as exc:
                 logger.exception("sheet failed", error_type=type(exc).__name__)
+                sentry_sdk.capture_exception(exc)
                 await store.mark_failed(run_id, spreadsheet_id, type(exc).__name__)
     return False
 
@@ -310,11 +312,14 @@ async def _deliver(
     delivered = await store.delivered_rows(ctx.run_id, spreadsheet_id)
     html = report.render_html(case_report)
     text = report.render_text(case_report)
-    n_failed = 0
+    pending = []
     for recipient in wanted:
         if recipient.row_number in delivered:
             logger.info("already emailed", recipient_row=recipient.row_number)
-            continue
+        else:
+            pending.append(recipient)
+    n_sent = 0
+    for recipient in pending:
         try:
             await send_email(
                 ctx.services.http,
@@ -324,9 +329,11 @@ async def _deliver(
                 text=text,
                 recipient=recipient.address,
             )
-        except Exception:
+        except Exception as exc:
             logger.exception("send failed", recipient_row=recipient.row_number)
-            n_failed += 1
+            if is_auth_error(exc):
+                # every send would fail the same way
+                break
         else:
             # a crash before this commits re-sends to this one recipient
             await store.record_delivery(
@@ -335,7 +342,8 @@ async def _deliver(
             logger.info(
                 "email sent", subject=subject, recipient_row=recipient.row_number
             )
+            n_sent += 1
     # raising skips the writeback, so a rerun emails only the failed recipients
     # and tomorrow's run re-fires for everyone
-    if n_failed:
+    if n_failed := len(pending) - n_sent:
         raise SendError(f"{n_failed} of {len(wanted)} emails failed to send")

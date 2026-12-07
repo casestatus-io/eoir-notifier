@@ -235,6 +235,22 @@ class TestRun:
         assert mail.sent == ["b@example.com"]
         assert not sheets.written(KEY)
 
+    async def test_rejected_mail_key_stops_sending_to_the_rest(
+        self, go, case_response, mail
+    ):
+        mail.api_key = "other-key"
+        sheets = make_sheets(
+            [TRACKED_ROW],
+            recipients=[("a@example.com", ""), ("b@example.com", "")],
+        )
+
+        status, (sheet_run,) = await go(sheets, eoir_api(case_response))
+
+        assert status is RunStatus.FAILED
+        assert mail.n_rejected == 1
+        assert sheet_run.error_type == "SendError"
+        assert not sheets.written(KEY)
+
     async def test_affirmative_cases_are_looked_up(self, go, case_response, mail):
         affirmative_row = ["888-888-888", "Haiti", "John Roe", "Affirmative"]
         requested = []

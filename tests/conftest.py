@@ -11,7 +11,13 @@ import pytest
 from eoir_notifier import db, eoir, google
 from eoir_notifier.config import parse_config
 from eoir_notifier.settings import Settings
-from tests.fakes import EOIR_API_URL, GOOGLE_KEY, FakeMail, fake_transport
+from tests.fakes import (
+    EOIR_API_URL,
+    GOOGLE_KEY,
+    MAILGUN_API_KEY,
+    FakeMail,
+    fake_transport,
+)
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
@@ -76,7 +82,7 @@ def settings():
         google_key=GOOGLE_KEY,
         eoir_api_url=EOIR_API_URL,
         eoir_api_secret="fake-secret",
-        mailgun_api_key="fake-mailgun-key",
+        mailgun_api_key=MAILGUN_API_KEY,
         mailgun_domain="mg.example.com",
         email_from_address="eoir-notifier@example.com",
     )

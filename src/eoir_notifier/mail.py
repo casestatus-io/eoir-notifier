@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    import httpx2
+import httpx2
 
+if TYPE_CHECKING:
     from eoir_notifier.settings import Settings
 
 MAILGUN_BASE_URL = "https://api.mailgun.net"
+AUTH_ERROR_CODES = frozenset({401, 403})
 
 
 async def send_email(
@@ -31,3 +32,10 @@ async def send_email(
         },
     )
     response.raise_for_status()
+
+
+def is_auth_error(exc: BaseException) -> bool:
+    return (
+        isinstance(exc, httpx2.HTTPStatusError)
+        and exc.response.status_code in AUTH_ERROR_CODES
+    )
