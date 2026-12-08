@@ -90,7 +90,12 @@ def run_summary(
     at: dt.datetime,
 ) -> RunSummary:
     totals = Totals.of(sheets)
-    known = [t for s in sheets if (t := _cases_total(s, counts)) is not None]
+    known = [
+        t
+        for s in sheets
+        if not (s.status.finished and s.cases_total is None)
+        and (t := _cases_total(s, counts)) is not None
+    ]
     return RunSummary(
         id=run.id,
         status=run.status,

@@ -11,6 +11,7 @@ from eoir_notifier.runs import (
     RunStatus,
     SheetCount,
     SheetRun,
+    SheetStatus,
     Trigger,
 )
 
@@ -82,3 +83,10 @@ def test_no_estimate_for_a_finished_run():
 def test_no_estimate_when_a_pending_sheet_has_no_count():
     uncounted = SheetRun(run_id=1, position=2, spreadsheet_id="uncounted")
     assert summary(minutes=10, extra_sheets=(uncounted,)).seconds_left is None
+
+
+def test_skipped_sheet_is_left_out_of_the_cases_total():
+    skipped = SheetRun(
+        run_id=1, position=2, spreadsheet_id="skipped", status=SheetStatus.SKIPPED
+    )
+    assert summary(minutes=10, extra_sheets=(skipped,)).cases_total == 160
