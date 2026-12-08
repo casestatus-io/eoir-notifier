@@ -10,7 +10,7 @@ import { Meter } from "../components/Meter";
 import { useNewRun } from "../components/NewRunDialog";
 import { PageHead } from "../components/PageHead";
 import { SheetLink } from "../components/SheetLink";
-import { formatCount, usagePercent, usageTone } from "../lib/format";
+import { formatCount, unit, usagePercent, usageTone } from "../lib/format";
 
 export function SheetsPage() {
   const sheets = useQuery(sheetsQuery());
@@ -74,13 +74,13 @@ function Organization({ organization: c }: { organization: OrganizationView }) {
           <span title={c.case_limit == null ? "unlimited" : undefined}>
             {formatCount(c.cases)}
             {c.case_limit != null && ` / ${formatCount(c.case_limit)}`}
-            <span className="visually-hidden"> cases</span>
+            <span className="unit"> cases</span>
           </span>
           {c.case_limit != null && <Meter percent={usagePercent(c.cases, c.case_limit)} tone={caseTone} />}
         </span>
         <span className="organization__usage numeric" data-tone={overRecipients ? "over" : undefined}>
           {formatCount(c.recipients)} / {formatCount(c.recipient_limit)}
-          <span className="visually-hidden"> recipients</span>
+          <span className="unit"> recipients</span>
         </span>
         <span />
       </div>
@@ -108,8 +108,14 @@ function SheetRow({ organization, sheet: s }: { organization: OrganizationView; 
           </Badge>
         )}
       </span>
-      <span className="numeric">{formatCount(s.case_count)}</span>
-      <span className="numeric">{formatCount(s.recipient_count)}</span>
+      <span className="numeric" data-empty={s.case_count == null || undefined}>
+        {formatCount(s.case_count)}
+        <span className="unit"> {unit(s.case_count ?? 0, "case")}</span>
+      </span>
+      <span className="numeric" data-empty={s.recipient_count == null || undefined}>
+        {formatCount(s.recipient_count)}
+        <span className="unit"> {unit(s.recipient_count ?? 0, "recipient")}</span>
+      </span>
       <span className="numeric">
         <button
           type="button"
