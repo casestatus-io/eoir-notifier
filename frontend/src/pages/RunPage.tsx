@@ -21,6 +21,7 @@ import {
   formatDurationPrecise,
   formatPercent,
   plural,
+  unit,
 } from "../lib/format";
 import { statusOf } from "../lib/errors";
 import { casesPercent, displayStatus, isActive, runBadge, runErrorLabel } from "../lib/runs";
@@ -227,17 +228,17 @@ function SheetTable({
                   className="numeric"
                   data-muted={cases == null || undefined}
                   data-empty={cases == null || undefined}
-                  data-unit={cases === "1" ? "case" : "cases"}
                 >
                   {cases ?? DASH}
+                  {cases != null && <span className="unit"> {cases === "1" ? "case" : "cases"}</span>}
                 </td>
                 <td
                   className="numeric"
                   data-muted={emails == null || undefined}
                   data-empty={emails == null || undefined}
-                  data-unit={s.emails_sent === 1 ? "email" : "emails"}
                 >
                   {emails ?? DASH}
+                  {emails != null && <span className="unit"> {unit(s.emails_sent, "email")}</span>}
                 </td>
                 <td className="numeric">
                   {time ?? (

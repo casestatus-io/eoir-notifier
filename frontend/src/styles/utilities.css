@@ -74,7 +74,8 @@
   }
 }
 
-.visually-hidden {
+.visually-hidden,
+.unit {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -84,6 +85,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* A count's unit, shown once the column heads are gone */
+@media (width < 40rem) {
+  .unit {
+    all: unset;
+  }
 }
 
 .icon-link {

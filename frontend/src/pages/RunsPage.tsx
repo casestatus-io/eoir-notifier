@@ -13,7 +13,7 @@ import { PageHead } from "../components/PageHead";
 import { RunMeter } from "../components/RunMeter";
 import { Status } from "../components/Status";
 import { useRunProgress } from "../components/useRunProgress";
-import { formatCount, formatDateTime, formatDuration, formatPercent, formatUpcoming, timezoneName } from "../lib/format";
+import { formatCount, formatDateTime, formatDuration, formatPercent, formatUpcoming, timezoneName, unit } from "../lib/format";
 import { casesPercent, displayStatus, isDaily, runBadge, sheetsSummary } from "../lib/runs";
 
 const RunChart = lazy(() => import("./RunChart"));
@@ -140,7 +140,7 @@ function RunStats({ active }: { active: RunSummary | null | undefined }) {
 function RunsTable({ runs }: { runs: RunSummary[] }) {
   return (
     <div className="table-scroll">
-      <table className="table">
+      <table className="table" data-narrow="runs">
         <thead>
           <tr>
             <th>Status</th>
@@ -175,9 +175,13 @@ function RunsTable({ runs }: { runs: RunSummary[] }) {
                     <PercentMeter percent={percent} />
                   </td>
                 )}
-                <td className="numeric">{formatCount(run.cases_done)}</td>
+                <td className="numeric">
+                  {formatCount(run.cases_done)}
+                  <span className="unit"> {unit(run.cases_done, "case")}</span>
+                </td>
                 <td className="numeric" data-tone={sheets.failed ? "danger" : undefined}>
                   {sheets.text}
+                  {!sheets.failed && <span className="unit"> {unit(run.n_sheets, "sheet")}</span>}
                 </td>
               </tr>
             );
