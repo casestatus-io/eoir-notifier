@@ -33,7 +33,7 @@ class SheetView(_Base):
     case_count: int | None
     recipient_count: int | None
     counted_at: dt.datetime | None
-    # exception class of a failed recount; set only by refresh-counts
+    # exception class of a failed recount
     count_error_type: str | None = None
 
 
@@ -58,6 +58,11 @@ class SheetsPage(_Base):
     counted_at: dt.datetime | None
 
 
+class SheetAttemptView(_Base):
+    error_type: str | None
+    finished_at: dt.datetime | None
+
+
 class SheetRunView(_Base):
     position: int
     spreadsheet_id: str
@@ -67,7 +72,6 @@ class SheetRunView(_Base):
     organization_name: str | None
     state: SheetState
     skip_reason: str | None
-    # exception class only
     error_type: str | None
     cases_total: int | None
     cases_done: int
@@ -79,6 +83,8 @@ class SheetRunView(_Base):
     duration_seconds: float | None
     # running sheet only
     seconds_left: float | None
+    # earlier failed attempts, oldest first
+    attempts: list[SheetAttemptView]
 
 
 class RunSummary(_Base):
@@ -96,7 +102,10 @@ class RunSummary(_Base):
     created_at: dt.datetime
     started_at: dt.datetime | None
     finished_at: dt.datetime | None
+    # excludes idle_seconds
     duration_seconds: float | None
+    # seconds spent failed before retries
+    idle_seconds: float
     cases_done: int
     # None when no sheet has a count
     cases_total: int | None
@@ -125,6 +134,7 @@ class RunsPage(_Base):
 class RunPoint(_Base):
     id: int
     started_at: dt.datetime
+    # excludes time spent failed before retries
     duration_seconds: float
     cases: int
     status: RunStatus

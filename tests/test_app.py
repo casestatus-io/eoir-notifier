@@ -284,6 +284,9 @@ class TestRuns:
             assert response.status_code == 200
             run = wait_for_run(client, run_id, "completed")
             assert [s["state"] for s in run["sheets"]] == ["done", "done"]
+            assert [a["error_type"] for a in run["sheets"][1]["attempts"]] == [
+                "RuntimeError"
+            ]
             assert [call[:2] for call in fake.calls] == [
                 (run_id, "sheet-a"),
                 (run_id, "sheet-b"),

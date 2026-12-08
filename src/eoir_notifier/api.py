@@ -174,6 +174,7 @@ async def _run_detail(ctx: AppContext, run_id: int) -> RunDetail:
         data.sheets[run_id],
         data.counts,
         ctx.runner.config,
+        attempts=data.attempts,
         at=dt.datetime.now(dt.UTC),
     )
 

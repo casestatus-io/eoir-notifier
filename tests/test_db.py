@@ -12,6 +12,7 @@ from eoir_notifier.runs import RunStatus, SheetStatus, Trigger
 pytestmark = pytest.mark.anyio
 
 SHEETS = ["key-a", "key-b"]
+T0 = dt.datetime(2026, 12, 5, 10, 0, tzinfo=dt.UTC)
 
 
 async def create(store, sheets=SHEETS, **kwargs):
@@ -53,6 +54,39 @@ async def test_retry_requeues_only_the_named_failed_sheets(store):
     assert run is not None
     assert run.status is RunStatus.QUEUED
     assert run.error_type is None
+
+
+async def test_retry_keeps_a_record_of_the_failed_attempt(store):
+    run_id = await create(store)
+    await store.mark_failed(run_id, "key-a", "SendError")
+    await store.finish_run(run_id, RunStatus.FAILED)
+
+    await store.retry_sheets(run_id, ["key-a"])
+    await store.mark_done(run_id, "key-a", n_changes=0, n_errors=0)
+
+    data = await store.run(run_id)
+    assert data is not None
+    assert [a.error_type for a in data.attempts["key-a"]] == ["SendError"]
+    assert "key-b" not in data.attempts
+
+
+async def test_duration_excludes_the_wait_for_a_retry(store):
+    run_id = await create(store)
+    with time_machine.travel(T0, tick=False) as clock:
+        await store.start_run(run_id)
+        clock.shift(dt.timedelta(minutes=10))
+        await store.mark_failed(run_id, "key-a", "SendError")
+        await store.finish_run(run_id, RunStatus.FAILED)
+        clock.shift(dt.timedelta(hours=5))
+        await store.retry_sheets(run_id, ["key-a"])
+        await store.start_run(run_id)
+        clock.shift(dt.timedelta(minutes=2))
+        await store.finish_run(run_id, RunStatus.COMPLETED)
+
+    run = await store.get_run(run_id)
+    assert run is not None
+    assert run.started_at == T0
+    assert run.duration_seconds == pytest.approx(12 * 60, abs=0.01)
 
 
 async def test_failing_a_task_fails_only_its_active_run(store):

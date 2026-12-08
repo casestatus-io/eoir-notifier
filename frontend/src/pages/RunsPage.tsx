@@ -115,7 +115,7 @@ function RunStats({ active }: { active: RunSummary | null | undefined }) {
         </div>
       )}
       <Suspense fallback={<div className="chart" />}>
-        <RunChart series={stats?.series} liveId={live?.id} liveStartedAt={live?.started_at} />
+        <RunChart series={stats?.series} live={live} />
       </Suspense>
     </div>
   );

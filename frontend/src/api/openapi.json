@@ -170,6 +170,9 @@
           "id": {
             "type": "integer"
           },
+          "idle_seconds": {
+            "type": "number"
+          },
           "mode": {
             "$ref": "#/components/schemas/Mode"
           },
@@ -251,6 +254,7 @@
           "error_type",
           "finished_at",
           "id",
+          "idle_seconds",
           "mode",
           "n_cancelled",
           "n_changes",
@@ -434,6 +438,9 @@
           "id": {
             "type": "integer"
           },
+          "idle_seconds": {
+            "type": "number"
+          },
           "mode": {
             "$ref": "#/components/schemas/Mode"
           },
@@ -509,6 +516,7 @@
           "error_type",
           "finished_at",
           "id",
+          "idle_seconds",
           "mode",
           "n_cancelled",
           "n_changes",
@@ -644,8 +652,45 @@
         "title": "SettingsView",
         "type": "object"
       },
+      "SheetAttemptView": {
+        "properties": {
+          "error_type": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "oneOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "error_type",
+          "finished_at"
+        ],
+        "title": "SheetAttemptView",
+        "type": "object"
+      },
       "SheetRunView": {
         "properties": {
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/SheetAttemptView"
+            },
+            "type": "array"
+          },
           "cases_done": {
             "type": "integer"
           },
@@ -775,6 +820,7 @@
           }
         },
         "required": [
+          "attempts",
           "cases_done",
           "cases_total",
           "duration_seconds",

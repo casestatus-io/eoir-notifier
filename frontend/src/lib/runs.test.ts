@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { makeRun } from "../test/fixtures";
-import { runBadge, sheetsSummary } from "./runs";
+import { activeSeconds, runBadge, sheetsSummary } from "./runs";
+
+describe("activeSeconds", () => {
+  it("leaves out the wait for a retry", () => {
+    const run = makeRun({ started_at: "2026-12-05T10:00:00Z", idle_seconds: 5 * 3600 });
+    expect(activeSeconds(run, Date.parse("2026-12-05T15:12:00Z"))).toBe(12 * 60);
+  });
+});
 
 describe("runBadge", () => {
   it("shows none on a daily run", () => {

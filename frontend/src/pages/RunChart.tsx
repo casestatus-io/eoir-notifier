@@ -11,10 +11,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { RunPoint, RunStatus } from "../api/gen";
+import type { RunPoint, RunStatus, RunSummary } from "../api/gen";
 import { useNow } from "../components/useNow";
-import { formatCount, formatDateTime, formatDuration, secondsSince } from "../lib/format";
-import { isDaily, STATUS_LABELS } from "../lib/runs";
+import { formatCount, formatDateTime, formatDuration } from "../lib/format";
+import { activeSeconds, isDaily, STATUS_LABELS } from "../lib/runs";
 
 type Point = {
   id: number;
@@ -55,11 +55,11 @@ function casesTick(n: number): string {
   return n >= 1000 ? `${n / 1000}k` : String(n);
 }
 
-type Props = { series: RunPoint[] | undefined; liveId?: number; liveStartedAt?: string | null };
+type Props = { series: RunPoint[] | undefined; live?: RunSummary | null };
 
 /** Chart daily run times as bars and cases processed as a line; failed runs are red. */
-function RunChart({ series, liveId, liveStartedAt }: Props) {
-  const now = useNow(Boolean(liveStartedAt), LIVE_TICK_MS);
+function RunChart({ series, live: run }: Props) {
+  const now = useNow(Boolean(run?.started_at), LIVE_TICK_MS);
   const daily = useMemo(() => {
     const points: Point[] = (series ?? []).filter(isDaily).map((p) => ({
       id: p.id,
@@ -76,8 +76,8 @@ function RunChart({ series, liveId, liveStartedAt }: Props) {
   }, [series]);
   if (!series) return <div className="chart" />;
   const live: Point | null =
-    liveId != null && liveStartedAt
-      ? { id: liveId, startedAt: liveStartedAt, hours: (secondsSince(liveStartedAt, now) ?? 0) / 3600, cases: null, status: "running" }
+    run?.started_at
+      ? { id: run.id, startedAt: run.started_at, hours: (activeSeconds(run, now) ?? 0) / 3600, cases: null, status: "running" }
       : null;
   const points = live ? [...daily.points, live] : daily.points;
   if (!points.length) return null;

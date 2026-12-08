@@ -217,6 +217,11 @@ function SheetTable({
                     <SheetLink spreadsheetId={s.spreadsheet_id} label={s.label ?? "removed sheet"} />
                   </div>
                   {s.organization_name && <div className="small muted truncate">{s.organization_name}</div>}
+                  {s.attempts.map((a) => (
+                    <div key={a.finished_at} className="small muted truncate">
+                      Failed {formatDateTime(a.finished_at)}: {a.error_type ?? "Unknown error"}
+                    </div>
+                  ))}
                 </td>
                 <td
                   className="numeric"

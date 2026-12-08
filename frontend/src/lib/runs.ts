@@ -5,7 +5,7 @@ import type {
   RunSummary,
   SheetState,
 } from "../api/gen";
-import { formatCount } from "./format";
+import { formatCount, secondsSince } from "./format";
 
 export const MODE_LABELS: Record<Mode, string> = {
   normal: "Normal",
@@ -33,6 +33,12 @@ export function isActive(status: RunStatus): boolean {
 
 export function isDaily(run: Pick<RunPoint, "trigger" | "mode">): boolean {
   return run.trigger === "schedule" && run.mode === "normal";
+}
+
+/** Return a started run's seconds up to `now`, less the time it spent failed before retries. */
+export function activeSeconds(run: Pick<RunSummary, "started_at" | "idle_seconds">, now: number): number | null {
+  const elapsed = secondsSince(run.started_at, now);
+  return elapsed == null ? null : elapsed - run.idle_seconds;
 }
 
 /** Return the status to show: an active run with a cancel request shows as cancelling. */
