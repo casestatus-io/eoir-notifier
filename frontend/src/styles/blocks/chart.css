@@ -15,26 +15,10 @@
   & .recharts-surface {
     overflow: visible;
   }
-}
 
-.chart__legend {
-  --cluster-space: var(--space-m);
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 28px;
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.swatch {
-  inline-size: 10px;
-  block-size: 10px;
-  border-radius: 2px;
-  background: var(--color-run);
-}
-
-.swatch[data-series="failed"] {
-  background: var(--color-danger);
+  & .recharts-surface:focus:not(:focus-visible) {
+    outline: none;
+  }
 }
 
 .chart-tooltip {

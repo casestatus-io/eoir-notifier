@@ -37,7 +37,6 @@ function StatusBar(props: BarShapeProps) {
 const LIVE_TICK_MS = 30_000;
 const MARGIN = { top: 4, right: 0, bottom: 0, left: 0 };
 const X_AXIS_LINE = { stroke: "var(--color-border)" };
-const CURSOR = { fill: "var(--color-hover)" };
 const Y_AXIS = { interval: 0, axisLine: false, tickLine: false, width: 28 } as const;
 
 /** Return even axis ticks from 0 to just above `max` hours. */
@@ -80,21 +79,11 @@ function RunChart({ series, live: run }: Props) {
           <BarChart data={points} margin={MARGIN} barCategoryGap="30%">
             <XAxis dataKey="id" tick={false} tickLine={false} axisLine={X_AXIS_LINE} height={1} />
             <YAxis ticks={hourTicks} domain={[0, hourTicks[2]]} tickFormatter={hoursTick} {...Y_AXIS} />
-            <Tooltip content={ChartTooltip} cursor={CURSOR} isAnimationActive={false} />
+            <Tooltip content={ChartTooltip} cursor={false} isAnimationActive={false} />
             <Bar dataKey="hours" radius={2} maxBarSize={14} isAnimationActive={false} shape={StatusBar} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <ul className="chart__legend cluster" aria-hidden="true">
-        <li className="with-icon" data-space="small">
-          <span className="swatch" data-series="run" />
-          Run time
-        </li>
-        <li className="with-icon" data-space="small">
-          <span className="swatch" data-series="failed" />
-          Failed
-        </li>
-      </ul>
       <div className="visually-hidden">
         <table>
           <caption>Daily runs, last 30 days</caption>
