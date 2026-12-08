@@ -21,9 +21,10 @@ import {
   formatDurationPrecise,
   formatPercent,
   plural,
+  unit,
 } from "../lib/format";
 import { statusOf } from "../lib/errors";
-import { casesPercent, displayStatus, isActive, runBadge, runErrorLabel } from "../lib/runs";
+import { casesPercent, displayStatus, errorLabel, isActive, runBadge } from "../lib/runs";
 
 const route = getRouteApi("/runs/$runId");
 
@@ -50,7 +51,6 @@ function RunView({ run }: { run: RunDetail }) {
   const active = isActive(run.status);
   const status = displayStatus(run);
   const badge = runBadge(run);
-  const failed = run.sheets.filter((s) => s.state === "failed");
   const path = { run_id: run.id };
   return (
     <div className="flow">
@@ -61,8 +61,9 @@ function RunView({ run }: { run: RunDetail }) {
             Runs
           </Link>
         }
+        sub={!active && <Summary run={run} />}
       >
-        <div className="cluster grow" data-align="baseline">
+        <div className="cluster grow">
           <h1 className="page-title">{formatDateTime(run.started_at ?? run.created_at)}</h1>
           <span className="cluster" data-space="small" data-align="baseline" aria-live="polite">
             <Status status={status} />
@@ -85,7 +86,6 @@ function RunView({ run }: { run: RunDetail }) {
       <MutationError mutation={retryFailed} />
       <MutationError mutation={retrySheet} />
       <Progress run={run} />
-      {failed.length > 0 && <Failures sheets={failed} />}
       {run.sheets.length ? (
         <SheetTable
           run={run}
@@ -93,8 +93,6 @@ function RunView({ run }: { run: RunDetail }) {
           blocked={blocked}
           onRetry={(key) => retrySheet.mutate({ path: { ...path, spreadsheet_id: key } })}
         />
-      ) : run.status === "failed" && run.error_type ? (
-        <RunFailure errorType={run.error_type} />
       ) : (
         <EmptyState>{emptyMessage(run)}</EmptyState>
       )}
@@ -104,56 +102,45 @@ function RunView({ run }: { run: RunDetail }) {
 
 function emptyMessage(run: RunDetail): string {
   if (isActive(run.status)) return "Sheets appear when the run starts.";
-  if (run.status === "failed") return "The run failed before any sheet started.";
+  if (run.status === "failed") return run.error_type ? `${errorLabel(run.error_type)}.` : "The run failed before any sheet started.";
   return "This run had no sheets.";
+}
+
+/** Summarize a finished run: "2h 17m, 4,198 cases, 12 emails, 2 of 9 sheets failed". */
+function Summary({ run }: { run: RunDetail }) {
+  const parts = [
+    run.duration_seconds != null && formatDuration(run.duration_seconds),
+    plural(run.cases_done, "case"),
+    run.mode === "normal" && plural(run.emails_sent, "email"),
+  ].filter(Boolean);
+  return (
+    <p className="muted tabular">
+      {parts.join(", ")}
+      {run.n_failed > 0 && (
+        <>
+          , <span data-tone="danger">{`${formatCount(run.n_failed)} of ${plural(run.n_sheets, "sheet")} failed`}</span>
+        </>
+      )}
+    </p>
+  );
 }
 
 function Progress({ run }: { run: RunDetail }) {
   const progress = useRunProgress(run);
-  const { running, elapsed, percent } = progress;
-  const cases =
-    running && run.cases_total != null
-      ? `${formatCount(run.cases_done)} of ${formatCount(run.cases_total)} cases`
-      : plural(run.cases_done, "case");
-  let lead = elapsed == null ? DASH : `Finished in ${formatDuration(elapsed)}`;
-  if (running) lead = percent == null ? "" : formatPercent(percent);
+  if (!progress.running) return null;
+  const { percent } = progress;
   return (
     <div className="flow tabular" data-space="small">
       <div className="progress-line cluster">
-        <span className="progress-line__lead grow">{lead}</span>
-        {run.mode === "normal" && !running && <span className="muted">{plural(run.emails_sent, "email")}</span>}
-        <span className="muted">{cases}</span>
+        <span className="progress-line__lead grow">{percent != null && formatPercent(percent)}</span>
+        <span className="muted">
+          {run.cases_total == null
+            ? plural(run.cases_done, "case")
+            : `${formatCount(run.cases_done)} of ${formatCount(run.cases_total)} cases`}
+        </span>
       </div>
       <RunMeter progress={progress} />
     </div>
-  );
-}
-
-function RunFailure({ errorType }: { errorType: string }) {
-  return (
-    <section className="alert" aria-label="Failures">
-      <div className="alert__title">
-        {runErrorLabel(errorType)}
-      </div>
-    </section>
-  );
-}
-
-function Failures({ sheets }: { sheets: SheetRunView[] }) {
-  return (
-    <section className="alert flow" data-space="small" aria-label="Failures">
-      <div className="alert__title">
-        {plural(sheets.length, "sheet")} failed
-      </div>
-      <dl className="alert__list">
-        {sheets.map((s) => (
-          <div key={s.spreadsheet_id} className="alert__item">
-            <dt>{s.label ?? s.spreadsheet_id}</dt>
-            <dd>{s.error_type ?? "Unknown error"}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
   );
 }
 
@@ -187,7 +174,7 @@ function SheetTable({
   const sends = run.mode === "normal";
   const retryable = canRetry && run.sheets.some((s) => s.state === "failed");
   return (
-    <div className="table-scroll">
+    <div className="table-scroll bleed">
       <table className="table" data-density="compact" data-narrow="stack">
         <thead>
           <tr>
@@ -217,9 +204,14 @@ function SheetTable({
                     <SheetLink spreadsheetId={s.spreadsheet_id} label={s.label ?? "removed sheet"} />
                   </div>
                   {s.organization_name && <div className="small muted truncate">{s.organization_name}</div>}
+                  {s.state === "failed" && (
+                    <div className="small" data-tone="danger">
+                      {errorLabel(s.error_type)}
+                    </div>
+                  )}
                   {s.attempts.map((a) => (
                     <div key={a.finished_at} className="small muted truncate">
-                      Failed {formatDateTime(a.finished_at)}: {a.error_type ?? "Unknown error"}
+                      Failed {formatDateTime(a.finished_at)}: {errorLabel(a.error_type)}
                     </div>
                   ))}
                 </td>
@@ -227,17 +219,17 @@ function SheetTable({
                   className="numeric"
                   data-muted={cases == null || undefined}
                   data-empty={cases == null || undefined}
-                  data-unit={cases === "1" ? "case" : "cases"}
                 >
                   {cases ?? DASH}
+                  {cases != null && <span className="unit"> {cases === "1" ? "case" : "cases"}</span>}
                 </td>
                 <td
                   className="numeric"
                   data-muted={emails == null || undefined}
                   data-empty={emails == null || undefined}
-                  data-unit={s.emails_sent === 1 ? "email" : "emails"}
                 >
                   {emails ?? DASH}
+                  {emails != null && <span className="unit"> {unit(s.emails_sent, "email")}</span>}
                 </td>
                 <td className="numeric">
                   {time ?? (

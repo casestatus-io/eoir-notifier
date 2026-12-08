@@ -94,8 +94,13 @@ export function secondsSince(value: string | null | undefined, now: number): num
   return value == null ? null : (now - new Date(value).getTime()) / 1000;
 }
 
-export function plural(n: number, one: string, many = `${one}s`): string {
-  return `${formatCount(n)} ${n === 1 ? one : many}`;
+/** Return the unit for a count: `one` for 1, else `many`. */
+export function unit(n: number, one: string, many = `${one}s`): string {
+  return n === 1 ? one : many;
+}
+
+export function plural(n: number, one: string, many?: string): string {
+  return `${formatCount(n)} ${unit(n, one, many)}`;
 }
 
 function pad(n: number): string {

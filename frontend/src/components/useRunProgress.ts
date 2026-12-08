@@ -9,8 +9,8 @@ export function useRunProgress(run: RunSummary) {
   const now = useNow(running);
   return {
     running,
-    elapsed: running ? activeSeconds(run, now) : run.duration_seconds,
-    left: running ? formatLeft(run.seconds_left) : null,
+    elapsed: activeSeconds(run, now),
+    left: formatLeft(run.seconds_left),
     percent: casesPercent(run),
   };
 }

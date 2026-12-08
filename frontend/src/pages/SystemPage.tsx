@@ -83,7 +83,7 @@ function PauseButton({ paused }: { paused: boolean }) {
 
 function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section>
+    <section className="bleed">
       <div className="section-head cluster">
         <h2 className="section-head__title grow">{title}</h2>
         {action}

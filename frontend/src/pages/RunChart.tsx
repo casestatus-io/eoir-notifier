@@ -1,9 +1,8 @@
 import { memo, useMemo } from "react";
 import {
   Bar,
+  BarChart,
   type BarShapeProps,
-  ComposedChart,
-  Line,
   Rectangle,
   ResponsiveContainer,
   Tooltip,
@@ -41,9 +40,9 @@ const X_AXIS_LINE = { stroke: "var(--color-border)" };
 const CURSOR = { fill: "var(--color-hover)" };
 const Y_AXIS = { interval: 0, axisLine: false, tickLine: false, width: 28 } as const;
 
-/** Return round axis ticks from 0 to just above `max`. */
-function ticks(max: number, step: number): number[] {
-  const top = Math.max(step * 2, Math.ceil(max / (step * 2)) * step * 2);
+/** Return even axis ticks from 0 to just above `max` hours. */
+function ticks(max: number): number[] {
+  const top = Math.max(2, Math.ceil(max / 2) * 2);
   return [0, top / 2, top];
 }
 
@@ -51,13 +50,9 @@ function hoursTick(h: number): string {
   return h ? `${h}h` : "0";
 }
 
-function casesTick(n: number): string {
-  return n >= 1000 ? `${n / 1000}k` : String(n);
-}
-
 type Props = { series: RunPoint[] | undefined; live?: RunSummary | null };
 
-/** Chart daily run times as bars and cases processed as a line; failed runs are red. */
+/** Chart daily run times as bars; failed runs are red. */
 function RunChart({ series, live: run }: Props) {
   const now = useNow(Boolean(run?.started_at), LIVE_TICK_MS);
   const daily = useMemo(() => {
@@ -68,11 +63,7 @@ function RunChart({ series, live: run }: Props) {
       cases: p.cases,
       status: p.status,
     }));
-    return {
-      points,
-      maxHours: Math.max(0, ...points.map((p) => p.hours)),
-      caseTicks: ticks(Math.max(0, ...points.map((p) => p.cases ?? 0)), 1000),
-    };
+    return { points, maxHours: Math.max(0, ...points.map((p) => p.hours)) };
   }, [series]);
   if (!series) return <div className="chart" />;
   const live: Point | null =
@@ -81,53 +72,23 @@ function RunChart({ series, live: run }: Props) {
       : null;
   const points = live ? [...daily.points, live] : daily.points;
   if (!points.length) return null;
-  const hourTicks = ticks(Math.max(daily.maxHours, live?.hours ?? 0), 1);
-  const { caseTicks } = daily;
+  const hourTicks = ticks(Math.max(daily.maxHours, live?.hours ?? 0));
   return (
     <div className="chart flow" data-space="small">
       <div className="chart__plot">
         <ResponsiveContainer width="100%" height={130}>
-          <ComposedChart data={points} margin={MARGIN} barCategoryGap="30%">
+          <BarChart data={points} margin={MARGIN} barCategoryGap="30%">
             <XAxis dataKey="id" tick={false} tickLine={false} axisLine={X_AXIS_LINE} height={1} />
-            <YAxis yAxisId="hours" ticks={hourTicks} domain={[0, hourTicks[2]]} tickFormatter={hoursTick} {...Y_AXIS} />
-            <YAxis
-              yAxisId="cases"
-              orientation="right"
-              ticks={caseTicks}
-              domain={[0, caseTicks[2]]}
-              tickFormatter={casesTick}
-              {...Y_AXIS}
-            />
+            <YAxis ticks={hourTicks} domain={[0, hourTicks[2]]} tickFormatter={hoursTick} {...Y_AXIS} />
             <Tooltip content={ChartTooltip} cursor={CURSOR} isAnimationActive={false} />
-            <Bar
-              yAxisId="hours"
-              dataKey="hours"
-              radius={2}
-              maxBarSize={14}
-              isAnimationActive={false}
-              shape={StatusBar}
-            />
-            <Line
-              yAxisId="cases"
-              dataKey="cases"
-              stroke="var(--color-cases)"
-              strokeWidth={2}
-              dot={false}
-              activeDot={false}
-              connectNulls={false}
-              isAnimationActive={false}
-            />
-          </ComposedChart>
+            <Bar dataKey="hours" radius={2} maxBarSize={14} isAnimationActive={false} shape={StatusBar} />
+          </BarChart>
         </ResponsiveContainer>
       </div>
       <ul className="chart__legend cluster" aria-hidden="true">
         <li className="with-icon" data-space="small">
           <span className="swatch" data-series="run" />
           Run time
-        </li>
-        <li className="with-icon" data-space="small">
-          <span className="swatch" data-series="cases" />
-          Cases
         </li>
         <li className="with-icon" data-space="small">
           <span className="swatch" data-series="failed" />

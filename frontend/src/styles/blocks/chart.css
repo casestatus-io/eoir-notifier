@@ -33,13 +33,6 @@
   background: var(--color-run);
 }
 
-.swatch[data-series="cases"] {
-  inline-size: 14px;
-  block-size: 2px;
-  border-radius: 0;
-  background: var(--color-cases);
-}
-
 .swatch[data-series="failed"] {
   background: var(--color-danger);
 }

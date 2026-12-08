@@ -30,9 +30,8 @@ it("offers Retry per failed sheet and Retry failed when more than one failed", a
   expect(screen.getByRole("button", { name: "Retry Asylum docket" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Retry Detained" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
-  const summary = screen.getByRole("region", { name: "Failures" });
-  expect(within(summary).getByText("2 sheets failed")).toBeInTheDocument();
-  expect(within(summary).getByText("APIError")).toBeInTheDocument();
+  expect(screen.getByText("2 of 3 sheets failed")).toBeInTheDocument();
+  expect(within(screen.getByRole("row", { name: /Asylum docket/ })).getByText("Google Sheets error")).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "Retry Asylum docket" }));
   await waitFor(() => expect(seen.some((r) => r.path === "/api/runs/7/sheets/a/retry")).toBe(true));
@@ -44,17 +43,16 @@ it("shows no Retry failed for a single failure", async () => {
   expect(screen.queryByRole("button", { name: "Retry failed" })).not.toBeInTheDocument();
 });
 
-it("shows no error summary when nothing failed", async () => {
+it("summarizes a finished run and offers no retries when nothing failed", async () => {
   show(makeRun({ sheets: [done] }));
   await screen.findByText("Appeals");
-  expect(screen.queryByRole("region", { name: "Failures" })).not.toBeInTheDocument();
+  expect(screen.getByText("2h 21m, 300 cases, 6 emails")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Retry/ })).not.toBeInTheDocument();
 });
 
 it("shows why a run failed before any sheet started", async () => {
   show(makeRun({ status: "failed", n_sheets: 0, n_done: 0, error_type: "TaskDied" }));
-  const summary = await screen.findByRole("region", { name: "Failures" });
-  expect(within(summary).getByText("The worker stopped")).toBeInTheDocument();
+  expect(await screen.findByText("The worker stopped.")).toBeInTheDocument();
   expect(screen.queryByText("The run failed before any sheet started.")).not.toBeInTheDocument();
 });
 
@@ -112,5 +110,5 @@ it("shows percent done for a running run and its running sheet", async () => {
 it("lists a retried sheet's earlier failures", async () => {
   const retried = makeSheetRun({ attempts: [{ error_type: "SendError", finished_at: "2026-12-05T10:15:00Z" }] });
   show(makeRun({ sheets: [retried] }));
-  expect(await screen.findByText(/^Failed .+: SendError$/)).toBeInTheDocument();
+  expect(await screen.findByText(/^Failed .+: Some emails failed to send$/)).toBeInTheDocument();
 });
