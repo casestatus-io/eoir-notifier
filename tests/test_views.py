@@ -6,32 +6,57 @@ import pytest
 
 from eoir_notifier import views
 from eoir_notifier.config import Mode
-from eoir_notifier.runs import Run, RunStatus, SheetCount, SheetRun, Trigger
+from eoir_notifier.runs import (
+    Run,
+    RunStatus,
+    SheetCount,
+    SheetRun,
+    Trigger,
+)
 
 T0 = dt.datetime(2026, 12, 5, 10, 0, tzinfo=dt.UTC)
 
 
-def summary(
-    *, minutes: int, status: RunStatus = RunStatus.RUNNING, idle_seconds: float = 0
-):
-    run = Run(
+def run(
+    status: RunStatus = RunStatus.RUNNING, trigger: Trigger = Trigger.MANUAL
+) -> Run:
+    return Run(
         id=1,
-        trigger=Trigger.MANUAL,
+        trigger=trigger,
         mode=Mode.NORMAL,
         refresh=False,
         created_at=T0,
         started_at=T0,
         status=status,
-        idle_seconds=idle_seconds,
     )
+
+
+def summary(
+    *,
+    minutes: int,
+    status: RunStatus = RunStatus.RUNNING,
+    sheet_started_at: dt.datetime = T0,
+    extra_sheets: tuple[SheetRun, ...] = (),
+):
     sheets = [
         SheetRun(
-            run_id=1, position=0, spreadsheet_id="a", cases_total=100, cases_done=40
+            run_id=1,
+            position=0,
+            spreadsheet_id="a",
+            cases_total=100,
+            cases_done=40,
+            started_at=sheet_started_at,
         ),
         SheetRun(run_id=1, position=1, spreadsheet_id="b"),
+        *extra_sheets,
     ]
-    counts = {"b": SheetCount("b", 60, 1, T0, "Sheet B")}
-    return views.run_summary(run, sheets, counts, at=T0 + dt.timedelta(minutes=minutes))
+    counts = {
+        "b": SheetCount("b", 60, 1, T0, "Sheet B"),
+        "skipped": SheetCount("skipped", 500, 1, T0, "Skipped"),
+    }
+    return views.run_summary(
+        run(status), sheets, counts, at=T0 + dt.timedelta(minutes=minutes)
+    )
 
 
 def test_running_run_estimates_time_left_from_its_own_rate():
@@ -39,9 +64,10 @@ def test_running_run_estimates_time_left_from_its_own_rate():
     assert summary(minutes=10).seconds_left == pytest.approx(1800)
 
 
-def test_estimate_ignores_the_wait_for_a_retry():
-    five_hours = 5 * 3600
-    estimate = summary(minutes=10 + 300, idle_seconds=five_hours).seconds_left
+def test_estimate_ignores_the_time_before_a_retry():
+    # the failed attempt and the wait took 5 hours; the retry is 10 minutes in
+    retried_at = T0 + dt.timedelta(hours=5)
+    estimate = summary(minutes=310, sheet_started_at=retried_at).seconds_left
     assert estimate == pytest.approx(1800)
 
 
