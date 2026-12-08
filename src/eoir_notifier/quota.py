@@ -25,31 +25,53 @@ class Usage:
     def of(cls, counts: Iterable[SheetCount]) -> Usage:
         counts = list(counts)
         return cls(
-            cases=sum(c.case_count for c in counts),
+            cases=sum(c.case_count - c.duplicate_case_count for c in counts),
             recipients=sum(c.recipient_count for c in counts),
         )
 
 
 async def count_sheet(
-    client: SheetsClient, store: RunStore, spreadsheet_id: str
+    client: SheetsClient,
+    store: RunStore,
+    spreadsheet_id: str,
+    seen: set[tuple[str, str]],
+    seen_anywhere: set[tuple[str, str]] | None = None,
 ) -> SheetCount:
-    """Count a sheet's case rows and recipients, with no lookups, and save the count."""
+    """Count a sheet's case rows and recipients, with no lookups, and save the count.
+
+    Cases already in `seen` count as duplicates within the organization, and those in
+    `seen_anywhere` as duplicates overall. The sheet's cases are added to both.
+    Without `seen_anywhere`, the saved overall count is kept.
+    """
     data = await sheet.read(client, spreadsheet_id)
+    keys = {case.key for case in data.cases}
+    duplicates = len(keys & seen)
+    seen |= keys
+    overall_duplicates = None
+    if seen_anywhere is not None:
+        overall_duplicates = len(keys & seen_anywhere)
+        seen_anywhere |= keys
     return await store.save_sheet_count(
         spreadsheet_id,
         title=data.spreadsheet.title,
         case_count=len(data.cases),
         recipient_count=len(data.recipients),
+        duplicate_case_count=duplicates,
+        overall_duplicate_case_count=overall_duplicates,
     )
 
 
 async def organization_usage(
-    client: SheetsClient, store: RunStore, organization: Organization
+    client: SheetsClient,
+    store: RunStore,
+    organization: Organization,
+    seen_anywhere: set[tuple[str, str]] | None = None,
 ) -> Usage:
-    """Sum fresh counts over the organization's enabled sheets; a person on two sheets counts twice."""
+    """Sum fresh counts over the organization's enabled sheets."""
+    seen: set[tuple[str, str]] = set()
     return Usage.of(
         [
-            await count_sheet(client, store, s.spreadsheet_id)
+            await count_sheet(client, store, s.spreadsheet_id, seen, seen_anywhere)
             for s in organization.sheets
             if s.enabled
         ]

@@ -183,6 +183,11 @@ def _key(request: httpx2.Request) -> str:
     return path.split("/")[0].split(":")[0]
 
 
+def case_rows(numbers):
+    """Build a tracked row per number, each with its own A-number."""
+    return [[f"{n:03d}-999-999", *TRACKED_ROW[1:]] for n in numbers]
+
+
 def make_sheets(cases_rows, *, recipients=(("a@example.com", ""),), keys=(KEY,)):
     sheets = FakeSheets()
     for key in keys:

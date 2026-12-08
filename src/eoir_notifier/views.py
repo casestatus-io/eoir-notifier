@@ -176,6 +176,7 @@ def run_stats(
     *,
     since: dt.datetime,
     total_cases: int | None,
+    unique_cases: int | None,
 ) -> RunStats:
     series = []
     daily = []
@@ -204,19 +205,34 @@ def run_stats(
     return RunStats(
         since=since,
         total_cases=total_cases,
+        unique_cases=unique_cases,
         average_daily_seconds=sum(daily) / len(daily) if daily else None,
         n_daily_runs=len(daily),
         series=series,
     )
 
 
-def total_cases(config: Config, counts: Mapping[str, SheetCount]) -> int | None:
-    known = [
-        counts[s.spreadsheet_id].case_count
+def _enabled_counts(
+    config: Config, counts: Mapping[str, SheetCount]
+) -> list[SheetCount]:
+    return [
+        counts[s.spreadsheet_id]
         for _, s in config.sheets()
         if s.enabled and s.spreadsheet_id in counts
     ]
-    return sum(known) if known else None
+
+
+def total_cases(config: Config, counts: Mapping[str, SheetCount]) -> int | None:
+    known = _enabled_counts(config, counts)
+    return sum(c.case_count for c in known) if known else None
+
+
+def unique_cases(config: Config, counts: Mapping[str, SheetCount]) -> int | None:
+    """Sum enabled sheets' cases, counting a case on several sheets once."""
+    known = _enabled_counts(config, counts)
+    if not known:
+        return None
+    return sum(c.case_count - c.overall_duplicate_case_count for c in known)
 
 
 def _seconds_left(

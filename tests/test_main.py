@@ -11,7 +11,14 @@ from eoir_notifier.config import Mode, scheduled_sheets
 from eoir_notifier.notify import Services, execute_run, process_sheet
 from eoir_notifier.runs import RunStatus, SheetStatus, Trigger
 from tests.conftest import open_store
-from tests.fakes import KEY, TRACKED_ROW, eoir_api, make_eoir_client, make_sheets
+from tests.fakes import (
+    KEY,
+    TRACKED_ROW,
+    case_rows,
+    eoir_api,
+    make_eoir_client,
+    make_sheets,
+)
 
 pytestmark = pytest.mark.anyio
 
@@ -306,8 +313,7 @@ class TestRun:
         self, go, config, case_response, mail
     ):
         config.settings.lookup_concurrency = 4
-        rows = [[f"{n:03d}-999-999", *TRACKED_ROW[1:]] for n in range(8)]
-        sheets = make_sheets(rows)
+        sheets = make_sheets(case_rows(range(8)))
 
         _, (sheet_run,) = await go(sheets, eoir_api(case_response))
 

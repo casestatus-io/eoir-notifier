@@ -69,6 +69,11 @@ class CaseRow:
             return None
 
     @property
+    def key(self) -> tuple[str, str]:
+        """Key to identify the case across rows and sheets, for de-duplication."""
+        return (self.a_number or self.a_number_raw, self.nationality.lower())
+
+    @property
     def is_affirmative(self) -> bool:
         return "affirmative" in self.notes.casefold()
 
@@ -182,7 +187,7 @@ def parse_cases(values: Sequence[Sequence[Cell]]) -> list[CaseRow]:
                 lookup_status=cell(row, "Lookup Status"),
             ),
         )
-        key = (case_row.a_number or a_number_raw, nationality.lower())
+        key = case_row.key
         if key in seen:
             logger.warning("skipping duplicate row", row_number=row_number)
             continue

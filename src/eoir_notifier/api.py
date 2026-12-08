@@ -101,8 +101,14 @@ class RunsController(Controller):
         since = dt.datetime.now(dt.UTC) - dt.timedelta(days=STATS_DAYS)
         store = ctx.runner.store
         runs, sheets = await store.finished_since(since)
-        total = views.total_cases(ctx.runner.config, await store.sheet_counts())
-        return views.run_stats(runs, sheets, since=since, total_cases=total)
+        config, counts = ctx.runner.config, await store.sheet_counts()
+        return views.run_stats(
+            runs,
+            sheets,
+            since=since,
+            total_cases=views.total_cases(config, counts),
+            unique_cases=views.unique_cases(config, counts),
+        )
 
     @get("/{run_id:int}", operation_id="getRun", responses={404: NOT_FOUND})
     async def get_run(

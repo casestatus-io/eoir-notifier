@@ -358,28 +358,46 @@ class RunStore:
                 )
 
     async def save_sheet_count(
-        self, spreadsheet_id: str, *, title: str, case_count: int, recipient_count: int
+        self,
+        spreadsheet_id: str,
+        *,
+        title: str,
+        case_count: int,
+        recipient_count: int,
+        duplicate_case_count: int = 0,
+        overall_duplicate_case_count: int | None = None,
     ) -> SheetCount:
+        """Save a sheet's counts; an overall duplicate count of None keeps the saved one."""
         count = SheetCount(
             spreadsheet_id,
             case_count,
             recipient_count,
             dt.datetime.now(dt.UTC),
             title,
+            duplicate_case_count,
+            overall_duplicate_case_count or 0,
         )
         await self._execute(
             "INSERT INTO sheet_count"
-            " (spreadsheet_id, title, case_count, recipient_count, counted_at)"
-            " VALUES (?, ?, ?, ?, ?) ON CONFLICT (spreadsheet_id) DO UPDATE SET"
+            " (spreadsheet_id, title, case_count, recipient_count, counted_at,"
+            " duplicate_case_count, overall_duplicate_case_count)"
+            " VALUES (?, ?, ?, ?, ?, ?, COALESCE(?, 0))"
+            " ON CONFLICT (spreadsheet_id) DO UPDATE SET"
             " title = excluded.title,"
             " case_count = excluded.case_count,"
             " recipient_count = excluded.recipient_count,"
-            " counted_at = excluded.counted_at",
+            " counted_at = excluded.counted_at,"
+            " duplicate_case_count = excluded.duplicate_case_count,"
+            " overall_duplicate_case_count ="
+            " COALESCE(?, sheet_count.overall_duplicate_case_count)",
             spreadsheet_id,
             title,
             case_count,
             recipient_count,
             iso(count.counted_at),
+            duplicate_case_count,
+            overall_duplicate_case_count,
+            overall_duplicate_case_count,
         )
         return count
 

@@ -356,6 +356,16 @@
                 "type": "null"
               }
             ]
+          },
+          "unique_cases": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -363,7 +373,8 @@
           "n_daily_runs",
           "series",
           "since",
-          "total_cases"
+          "total_cases",
+          "unique_cases"
         ],
         "title": "RunStats",
         "type": "object"

@@ -100,6 +100,12 @@ async def _check_quotas(ctx: RunContext, sheet_runs: list[SheetRun]) -> None:
     """Skip pending sheets of organizations over a limit; a failed count skips nothing."""
     store, config = ctx.services.store, ctx.services.config
     pending = {s.spreadsheet_id for s in sheet_runs if s.status is SheetStatus.PENDING}
+    # duplicates across organizations are only known when every one is counted
+    seen_anywhere: set[tuple[str, str]] | None = (
+        set()
+        if all(s.spreadsheet_id in pending for _, s in config.sheets() if s.enabled)
+        else None
+    )
     for organization in config.organizations:
         group = [
             s.spreadsheet_id for s in organization.sheets if s.spreadsheet_id in pending
@@ -108,7 +114,7 @@ async def _check_quotas(ctx: RunContext, sheet_runs: list[SheetRun]) -> None:
             continue
         try:
             usage = await quota.organization_usage(
-                ctx.services.sheets, store, organization
+                ctx.services.sheets, store, organization, seen_anywhere
             )
         except Exception:
             logger.exception(

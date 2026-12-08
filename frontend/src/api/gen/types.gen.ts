@@ -95,6 +95,7 @@ export type RunStats = {
     series: Array<RunPoint>;
     since: string;
     total_cases: number | null;
+    unique_cases: number | null;
 };
 
 /**

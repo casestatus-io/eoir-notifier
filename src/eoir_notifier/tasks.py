@@ -143,19 +143,26 @@ class Runner:
     async def count_sheets(self) -> dict[str, str]:
         """Recount every sheet's cases and recipients; return error types by spreadsheet ID."""
         errors: dict[str, str] = {}
-        for _, target in self.config.sheets():
-            spreadsheet_id = target.spreadsheet_id
-            try:
-                await quota.count_sheet(
-                    self.services.sheets, self.store, spreadsheet_id
-                )
-            except Exception as exc:
-                logger.exception(
-                    "sheet count failed",
-                    sheet=short_id(spreadsheet_id),
-                    error_type=type(exc).__name__,
-                )
-                errors[spreadsheet_id] = type(exc).__name__
+        seen_anywhere: set[tuple[str, str]] = set()
+        for organization in self.config.organizations:
+            seen: set[tuple[str, str]] = set()
+            for target in organization.sheets:
+                spreadsheet_id = target.spreadsheet_id
+                try:
+                    await quota.count_sheet(
+                        self.services.sheets,
+                        self.store,
+                        spreadsheet_id,
+                        seen if target.enabled else set(),
+                        seen_anywhere if target.enabled else set(),
+                    )
+                except Exception as exc:
+                    logger.exception(
+                        "sheet count failed",
+                        sheet=short_id(spreadsheet_id),
+                        error_type=type(exc).__name__,
+                    )
+                    errors[spreadsheet_id] = type(exc).__name__
         return errors
 
     async def _get_run(self, run_id: int) -> Run:

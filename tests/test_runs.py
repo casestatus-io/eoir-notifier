@@ -480,6 +480,29 @@ class TestQuota:
         assert len(looked_up) == 1
         assert not sheets.written("sheet-a")
 
+    async def test_case_on_two_sheets_of_an_organization_counts_once(
+        self, reopen, execute, settings, case_response
+    ):
+        config = make_config(
+            {"case_limit_grace": 0},
+            case_limit=2,
+            sheets=[{"spreadsheet_id": "sheet-a"}, {"spreadsheet_id": "sheet-c"}],
+        )
+        store = await reopen()
+        run_id = await start(store, config)
+
+        await execute(
+            store,
+            run_id,
+            settings,
+            config,
+            default_sheets().add("sheet-c", [TRACKED_ROW]),
+            make_eoir_client(eoir_api(case_response)),
+        )
+
+        sheet_a = (await store.sheet_runs(run_id))[0]
+        assert sheet_a.status is SheetStatus.DONE
+
     async def test_organization_over_recipient_limit_is_skipped(
         self, reopen, execute, settings, case_response, mail
     ):

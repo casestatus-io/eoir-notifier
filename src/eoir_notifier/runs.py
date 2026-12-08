@@ -105,6 +105,10 @@ class SheetCount(msgspec.Struct, frozen=True):
     recipient_count: int
     counted_at: dt.datetime
     title: str
+    # cases also on an earlier enabled sheet of the organization
+    duplicate_case_count: int = 0
+    # cases also on an earlier enabled sheet of any organization
+    overall_duplicate_case_count: int = 0
 
 
 @dataclass(frozen=True)

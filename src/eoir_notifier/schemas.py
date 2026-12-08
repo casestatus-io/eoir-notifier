@@ -147,6 +147,8 @@ class RunStats(_Base):
     since: dt.datetime
     # saved case counts of enabled sheets; None before any count
     total_cases: int | None
+    # total_cases, counting a case on several sheets once
+    unique_cases: int | None
     # completed scheduled normal runs since `since`; None when there are none
     average_daily_seconds: float | None
     n_daily_runs: int

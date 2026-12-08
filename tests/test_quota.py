@@ -50,7 +50,7 @@ def test_omitted_recipient_limit_uses_the_default():
 async def test_count_sheet_counts_an_empty_recipient_list_as_zero(store):
     sheets = make_sheets([TRACKED_ROW], recipients=[])
 
-    count = await count_sheet(sheets.client(), store, KEY)
+    count = await count_sheet(sheets.client(), store, KEY, set())
 
     assert (count.case_count, count.recipient_count) == (1, 0)
 
@@ -61,7 +61,7 @@ async def test_count_sheet_reads_both_worksheets_unformatted_in_one_values_reque
 ):
     sheets = make_sheets([TRACKED_ROW], recipients=[("a@example.com", "")])
 
-    count = await count_sheet(sheets.client(), store, KEY)
+    count = await count_sheet(sheets.client(), store, KEY, set())
 
     (request,) = [r for r in sheets.requests if r.url.path.endswith(":batchGet")]
     assert request.url.params.get_list("ranges") == ["'Cases'", "'Notifications'"]
@@ -75,4 +75,29 @@ async def test_count_sheet_requires_the_notifications_worksheet(store):
     del sheets.worksheets[KEY]["Notifications"]
 
     with pytest.raises(WorksheetNotFound):
-        await count_sheet(sheets.client(), store, KEY)
+        await count_sheet(sheets.client(), store, KEY, set())
+
+
+@pytest.mark.anyio
+async def test_case_on_sheets_of_two_organizations_is_an_overall_duplicate(store):
+    sheets = make_sheets([TRACKED_ROW], keys=("sheet-a", "sheet-b"))
+    seen_anywhere = set()
+
+    await count_sheet(sheets.client(), store, "sheet-a", set(), seen_anywhere)
+    count = await count_sheet(sheets.client(), store, "sheet-b", set(), seen_anywhere)
+
+    assert count.duplicate_case_count == 0
+    assert count.overall_duplicate_case_count == 1
+
+
+@pytest.mark.anyio
+async def test_count_without_other_organizations_keeps_the_overall_duplicates(store):
+    sheets = make_sheets([TRACKED_ROW], keys=("sheet-a", "sheet-b"))
+    seen_anywhere = set()
+    await count_sheet(sheets.client(), store, "sheet-a", set(), seen_anywhere)
+    await count_sheet(sheets.client(), store, "sheet-b", set(), seen_anywhere)
+
+    await count_sheet(sheets.client(), store, "sheet-b", set())
+
+    counts = await store.sheet_counts()
+    assert counts["sheet-b"].overall_duplicate_case_count == 1

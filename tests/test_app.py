@@ -14,7 +14,14 @@ from eoir_notifier.db import RunStore
 from eoir_notifier.notify import process_sheet
 from eoir_notifier.runs import RunStatus, Trigger
 from tests.conftest import open_store
-from tests.fakes import TRACKED_ROW, FakeMail, eoir_api, make_sheets
+from tests.fakes import (
+    TRACKED_ROW,
+    FakeMail,
+    FakeSheets,
+    case_rows,
+    eoir_api,
+    make_sheets,
+)
 from tests.utils import ALL_SHEETS, FakeRun, make_client, wait_for, wait_for_run
 
 
@@ -99,8 +106,9 @@ class TestSheets:
     def test_refresh_counts_and_blocks_a_organization_over_its_limit(
         self, settings, db_path, fake
     ):
-        rows = [[f"{n:03d}-999-999", *TRACKED_ROW[1:]] for n in range(60)]
-        sheets = make_sheets(rows, keys=ALL_SHEETS)
+        sheets = FakeSheets()
+        for index, key in enumerate(ALL_SHEETS):
+            sheets.add(key, case_rows(range(index * 60, index * 60 + 60)))
         with make_client(settings, db_path, process=fake, sheets=sheets) as client:
             body = client.post("/api/sheets/refresh-counts", json={}).json()
         acme = body["organizations"][0]
@@ -115,6 +123,17 @@ class TestSheets:
         assert body["organizations"][1]["sheets"][0]["case_count"] == 60
         assert body["organizations"][1]["blocked"] is False
         assert body["counted_at"]
+
+    def test_case_on_two_sheets_of_an_organization_counts_once(
+        self, settings, db_path, fake
+    ):
+        sheets = make_sheets(case_rows(range(60)), keys=ALL_SHEETS)
+        with make_client(settings, db_path, process=fake, sheets=sheets) as client:
+            client.post("/api/sheets/refresh-counts", json={})
+            acme = client.get("/api/sheets").json()["organizations"][0]
+        assert acme["cases"] == 60
+        assert acme["blocked"] is False
+        assert [s["case_count"] for s in acme["sheets"]] == [60, 60]
 
     def test_unlabeled_sheet_is_labeled_by_its_counted_title(
         self, settings, db_path, fake
@@ -350,21 +369,24 @@ class TestRuns:
 
         async def seed():
             async with open_store(db_path) as store:
-                for spreadsheet_id, cases in [
-                    ("sheet-a", 5),
-                    ("sheet-b", 7),
-                    ("sheet-c", 100),  # disabled
+                for spreadsheet_id, cases, duplicates in [
+                    ("sheet-a", 5, 0),
+                    ("sheet-b", 7, 2),
+                    ("sheet-c", 100, 0),  # disabled
                 ]:
                     await store.save_sheet_count(
                         spreadsheet_id,
                         title="Cases",
                         case_count=cases,
                         recipient_count=1,
+                        overall_duplicate_case_count=duplicates,
                     )
 
         asyncio.run(seed())
 
-        assert client.get("/api/runs/stats").json()["total_cases"] == 12
+        stats = client.get("/api/runs/stats").json()
+        assert stats["total_cases"] == 12
+        assert stats["unique_cases"] == 10
 
 
 class TestSchedule:

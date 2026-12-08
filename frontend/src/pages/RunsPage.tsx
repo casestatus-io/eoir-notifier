@@ -107,6 +107,9 @@ function RunStats({ active }: { active: RunSummary | null | undefined }) {
       <div className="stat">
         <span className="stat__label">Total cases</span>
         <span className="stat__value">{formatCount(stats?.total_cases)}</span>
+        {stats?.unique_cases != null && stats.unique_cases !== stats.total_cases && (
+          <span className="stat__note">{formatCount(stats.unique_cases)} unique</span>
+        )}
       </div>
       {stats?.average_daily_seconds != null && (
         <div className="stat">
