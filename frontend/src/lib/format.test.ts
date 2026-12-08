@@ -77,6 +77,6 @@ it("formats counts with separators and a dash for unknown", () => {
 
 it("says today for a time later today", () => {
   const now = new Date(2026, 11, 5, 9, 0);
-  expect(formatUpcoming(new Date(2026, 11, 5, 15, 0), now)).toBe("today, 15:00");
-  expect(formatUpcoming(new Date(2026, 11, 6, 5, 8), now)).toBe("Sun Dec 6, 05:08");
+  expect(formatUpcoming(new Date(2026, 11, 5, 15, 0), now)).toBe("today, 3:00 PM");
+  expect(formatUpcoming(new Date(2026, 11, 6, 5, 8), now)).toBe("Sun Dec 6, 5:08 AM");
 });

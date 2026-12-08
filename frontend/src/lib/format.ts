@@ -62,21 +62,20 @@ const dateTime = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   month: "short",
   day: "numeric",
-  hour: "2-digit",
+  hour: "numeric",
   minute: "2-digit",
-  hourCycle: "h23",
 });
-const timeOnly = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const timeOnly = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 const dayKey = new Intl.DateTimeFormat("en-CA");
 
-/** Format a timestamp in the browser's timezone: "Sat Dec 5, 05:08". */
+/** Format a timestamp in the browser's timezone: "Sat Dec 5, 5:08 AM". */
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (value == null) return DASH;
   const parts = Object.fromEntries(dateTime.formatToParts(new Date(value)).map((p) => [p.type, p.value]));
-  return `${parts.weekday} ${parts.month} ${parts.day}, ${parts.hour}:${parts.minute}`;
+  return `${parts.weekday} ${parts.month} ${parts.day}, ${parts.hour}:${parts.minute} ${parts.dayPeriod}`;
 }
 
-/** Like formatDateTime, but "today, 15:00" for a time later today. */
+/** Like formatDateTime, but "today, 3:00 PM" for a time later today. */
 export function formatUpcoming(value: string | Date | null | undefined, now = new Date()): string {
   if (value == null) return DASH;
   const date = new Date(value);
