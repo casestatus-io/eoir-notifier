@@ -36,7 +36,7 @@ export function SheetsPage() {
       {sheets.isError && !sheets.data && <EmptyState>Couldn't load sheets.</EmptyState>}
       {sheets.data &&
         (sheets.data.organizations.length ? (
-          <div className="table-scroll">
+          <div className="table-scroll bleed">
             <div className="sheet-list">
               <div className="row" data-layout="sheet" data-head aria-hidden="true">
                 <span />

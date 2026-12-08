@@ -139,7 +139,7 @@ function RunStats({ active }: { active: RunSummary | null | undefined }) {
 
 function RunsTable({ runs }: { runs: RunSummary[] }) {
   return (
-    <div className="table-scroll">
+    <div className="table-scroll bleed">
       <table className="table" data-narrow="runs">
         <thead>
           <tr>

@@ -174,7 +174,7 @@ function SheetTable({
   const sends = run.mode === "normal";
   const retryable = canRetry && run.sheets.some((s) => s.state === "failed");
   return (
-    <div className="table-scroll">
+    <div className="table-scroll bleed">
       <table className="table" data-density="compact" data-narrow="stack">
         <thead>
           <tr>

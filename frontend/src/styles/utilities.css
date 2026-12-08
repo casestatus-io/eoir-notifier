@@ -2,6 +2,11 @@
   flex: 1;
 }
 
+/* Bleeds by the row padding, lining row text up with the page edge */
+.bleed {
+  margin-inline: calc(var(--space-s) * -1);
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
