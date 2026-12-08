@@ -51,7 +51,6 @@ function RunView({ run }: { run: RunDetail }) {
   const active = isActive(run.status);
   const status = displayStatus(run);
   const badge = runBadge(run);
-  const failed = run.sheets.filter((s) => s.state === "failed");
   const path = { run_id: run.id };
   return (
     <div className="flow">
@@ -86,7 +85,6 @@ function RunView({ run }: { run: RunDetail }) {
       <MutationError mutation={retryFailed} />
       <MutationError mutation={retrySheet} />
       <Progress run={run} />
-      {failed.length > 0 && <Failures sheets={failed} />}
       {run.sheets.length ? (
         <SheetTable
           run={run}
@@ -94,8 +92,6 @@ function RunView({ run }: { run: RunDetail }) {
           blocked={blocked}
           onRetry={(key) => retrySheet.mutate({ path: { ...path, spreadsheet_id: key } })}
         />
-      ) : run.status === "failed" && run.error_type ? (
-        <RunFailure errorType={run.error_type} />
       ) : (
         <EmptyState>{emptyMessage(run)}</EmptyState>
       )}
@@ -105,7 +101,7 @@ function RunView({ run }: { run: RunDetail }) {
 
 function emptyMessage(run: RunDetail): string {
   if (isActive(run.status)) return "Sheets appear when the run starts.";
-  if (run.status === "failed") return "The run failed before any sheet started.";
+  if (run.status === "failed") return run.error_type ? `${errorLabel(run.error_type)}.` : "The run failed before any sheet started.";
   return "This run had no sheets.";
 }
 
@@ -127,34 +123,6 @@ function Progress({ run }: { run: RunDetail }) {
       </div>
       <RunMeter progress={progress} />
     </div>
-  );
-}
-
-function RunFailure({ errorType }: { errorType: string }) {
-  return (
-    <section className="alert" aria-label="Failures">
-      <div className="alert__title">
-        {errorLabel(errorType)}
-      </div>
-    </section>
-  );
-}
-
-function Failures({ sheets }: { sheets: SheetRunView[] }) {
-  return (
-    <section className="alert flow" data-space="small" aria-label="Failures">
-      <div className="alert__title">
-        {plural(sheets.length, "sheet")} failed
-      </div>
-      <dl className="alert__list">
-        {sheets.map((s) => (
-          <div key={s.spreadsheet_id} className="alert__item">
-            <dt>{s.label ?? s.spreadsheet_id}</dt>
-            <dd>{errorLabel(s.error_type)}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
   );
 }
 
@@ -218,6 +186,11 @@ function SheetTable({
                     <SheetLink spreadsheetId={s.spreadsheet_id} label={s.label ?? "removed sheet"} />
                   </div>
                   {s.organization_name && <div className="small muted truncate">{s.organization_name}</div>}
+                  {s.state === "failed" && (
+                    <div className="small" data-tone="danger">
+                      {errorLabel(s.error_type)}
+                    </div>
+                  )}
                   {s.attempts.map((a) => (
                     <div key={a.finished_at} className="small muted truncate">
                       Failed {formatDateTime(a.finished_at)}: {errorLabel(a.error_type)}
