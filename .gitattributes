@@ -1,0 +1,4 @@
+frontend/src/api/gen/** linguist-generated
+frontend/src/api/openapi.json linguist-generated
+frontend/package-lock.json linguist-generated
+uv.lock linguist-generated
