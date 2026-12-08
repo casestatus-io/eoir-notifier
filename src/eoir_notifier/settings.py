@@ -10,14 +10,11 @@ from pathlib import Path
 
 import environs
 import structlog
-from environs import validate
 from litestar.logging.config import (
     LoggingConfig,
     StructLoggingConfig,
     default_structlog_standard_lib_processors,
 )
-
-not_blank = validate.Length(min=1)
 
 
 @dataclass
@@ -47,27 +44,27 @@ class Settings:
     @classmethod
     def from_env(cls) -> Settings:
         """Read settings from the environment; raise listing every missing variable."""
-        env = environs.Env(eager=False)
+        env = environs.Env(eager=False, ignore_empty=True)
         # from the working directory, not this file's
         env.read_env(".env")
-        google_key_json = env.str("GOOGLE_KEY_JSON", validate=not_blank)
+        google_key_json = env.str("GOOGLE_KEY_JSON")
         settings = cls(
             google_key={},
-            eoir_api_url=_opt(env, "EOIR_API_URL") or cls.eoir_api_url,
-            eoir_api_secret=env.str("EOIR_API_SECRET", validate=not_blank),
-            mailgun_api_key=env.str("MAILGUN_API_KEY", validate=not_blank),
-            mailgun_domain=env.str("MAILGUN_DOMAIN", validate=not_blank),
-            email_from_address=env.str("EMAIL_FROM_ADDRESS", validate=not_blank),
-            config_path=Path(_opt(env, "CONFIG_PATH") or cls.config_path),
-            database_path=Path(_opt(env, "DATABASE_PATH") or cls.database_path),
-            support_url=_opt(env, "SUPPORT_URL"),
-            sentry_dsn=_opt(env, "SENTRY_DSN"),
+            eoir_api_url=env.str("EOIR_API_URL", cls.eoir_api_url),
+            eoir_api_secret=env.str("EOIR_API_SECRET"),
+            mailgun_api_key=env.str("MAILGUN_API_KEY"),
+            mailgun_domain=env.str("MAILGUN_DOMAIN"),
+            email_from_address=env.str("EMAIL_FROM_ADDRESS"),
+            config_path=env.path("CONFIG_PATH", cls.config_path),
+            database_path=env.path("DATABASE_PATH", cls.database_path),
+            support_url=env.str("SUPPORT_URL", None),
+            sentry_dsn=env.str("SENTRY_DSN", None),
             log_level=env.log_level("LOG_LEVEL", logging.INFO),
-            host=_opt(env, "HOST") or cls.host,
+            host=env.str("HOST", cls.host),
             port=env.int("PORT", cls.port),
-            static_dir=Path(_opt(env, "STATIC_DIR") or cls.static_dir),
+            static_dir=env.path("STATIC_DIR", cls.static_dir),
             vite_dev_mode=env.bool("VITE_DEV_MODE", False),
-            commit=_opt(env, "GIT_COMMIT"),
+            commit=env.str("GIT_COMMIT", None),
         )
         env.seal()
         settings.google_key = json.loads(
@@ -81,11 +78,6 @@ class Settings:
         return hmac.new(
             self.eoir_api_secret.encode(), b"eoir-notifier csrf", hashlib.sha256
         ).hexdigest()
-
-
-def _opt(env: environs.Env, name: str) -> str | None:
-    """Read an optional variable; blank counts as unset."""
-    return env.str(name, "").strip() or None
 
 
 def logging_config(log_level: int = logging.INFO) -> StructLoggingConfig:

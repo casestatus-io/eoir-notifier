@@ -54,10 +54,16 @@ class TestFromEnv:
         with pytest.raises(environs.EnvValidationError, match=name):
             Settings.from_env()
 
-    def test_empty_support_url_is_none(self, required_env, monkeypatch):
+    def test_blank_optional_variables_use_defaults(self, required_env, monkeypatch):
         # an unset repo var reaches the workflow env as ""
-        monkeypatch.setenv("SUPPORT_URL", "")
-        assert Settings.from_env().support_url is None
+        for name in ("SUPPORT_URL", "EOIR_API_URL", "CONFIG_PATH", "PORT", "LOG_LEVEL"):
+            monkeypatch.setenv(name, " ")
+        settings = Settings.from_env()
+        assert settings.support_url is None
+        assert settings.eoir_api_url == Settings.eoir_api_url
+        assert settings.config_path == Settings.config_path
+        assert settings.port == Settings.port
+        assert settings.log_level == logging.INFO
 
 
 # built rather than written out, so rich's source-snippet rendering can't be
