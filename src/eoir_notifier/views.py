@@ -90,7 +90,12 @@ def run_summary(
     at: dt.datetime,
 ) -> RunSummary:
     totals = Totals.of(sheets)
-    known = [t for s in sheets if (t := _cases_total(s, counts)) is not None]
+    known = [
+        t
+        for s in sheets
+        if not (s.status.finished and s.cases_total is None)
+        and (t := _cases_total(s, counts)) is not None
+    ]
     return RunSummary(
         id=run.id,
         status=run.status,
@@ -129,7 +134,7 @@ def run_detail(
     at: dt.datetime,
 ) -> RunDetail:
     summary = run_summary(run, sheets, counts, at=at)
-    rate = _rate(run, sheets, at)
+    rate = _rate(sheets, at)
     current = _current_sheet(run, sheets)
     labels = {s.spreadsheet_id: s.label for _, s in config.sheets()}
     names = {s.spreadsheet_id: c.name for c, s in config.sheets()}
@@ -184,12 +189,13 @@ def run_stats(
         duration = run.duration_seconds
         if run.started_at is None or duration is None:
             continue
+        cases = Totals.of(sheets.get(run.id, [])).cases_done
         series.append(
             RunPoint(
                 id=run.id,
                 started_at=run.started_at,
                 duration_seconds=duration,
-                cases=Totals.of(sheets.get(run.id, [])).cases_done,
+                cases=cases,
                 status=run.status,
                 trigger=run.trigger,
                 schedule_name=run.schedule_name,
@@ -200,6 +206,7 @@ def run_stats(
             run.status is RunStatus.COMPLETED
             and run.trigger is Trigger.SCHEDULE
             and run.mode is Mode.NORMAL
+            and cases
         ):
             daily.append(duration)
     return RunStats(
@@ -252,18 +259,26 @@ def _seconds_left(
         if sheet is current and sheet.cases_total is not None:
             remaining += max(sheet.cases_total - sheet.cases_done, 0)
         else:
-            remaining += _cases_total(sheet, counts) or 0
-    rate = _rate(run, sheets, at)
+            total = _cases_total(sheet, counts)
+            if total is None:
+                return None
+            remaining += total
+    rate = _rate(sheets, at)
     if not remaining:
         return 0.0
     return remaining / rate if rate else None
 
 
-def _rate(run: Run, sheets: Sequence[SheetRun], at: dt.datetime) -> float | None:
-    """Return the run's cases per second. None while it warms up."""
-    elapsed = run.active_seconds(at)
-    done = Totals.of(sheets).cases_done
-    if elapsed is None or elapsed < RATE_WARMUP.total_seconds() or not done:
+def _rate(sheets: Sequence[SheetRun], at: dt.datetime) -> float | None:
+    """Return the cases per second of the sheets' current attempts. None while it warms up."""
+    done, elapsed = 0, 0.0
+    for sheet in sheets:
+        # a retry resets a sheet's cases and start, so the failed attempt's time is left out
+        if sheet.started_at is None:
+            continue
+        done += sheet.cases_done
+        elapsed += ((sheet.finished_at or at) - sheet.started_at).total_seconds()
+    if elapsed < RATE_WARMUP.total_seconds() or not done:
         return None
     return done / elapsed
 
