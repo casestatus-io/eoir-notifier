@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Calendar, CalendarClock } from "lucide-react";
+import { Calendar, CalendarClock, RefreshCw } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import type { RunSummary } from "../api/gen";
-import { runsQuery, scheduleQuery, statsQuery } from "../api/queries";
+import { runsQuery, scheduleQuery, statsQuery, useRefreshCounts } from "../api/queries";
 import { Badge } from "../components/Badge";
 import { CancelDialog } from "../components/CancelDialog";
 import { EmptyState } from "../components/EmptyState";
@@ -12,7 +12,9 @@ import { NewRunButton } from "../components/NewRunDialog";
 import { PageHead } from "../components/PageHead";
 import { RunMeter } from "../components/RunMeter";
 import { Status } from "../components/Status";
+import { useToast } from "../components/Toast";
 import { useRunProgress } from "../components/useRunProgress";
+import { errorMessage } from "../lib/errors";
 import { formatCount, formatDateTime, formatDuration, formatPercent, formatUpcoming, timezoneName } from "../lib/format";
 import { casesPercent, displayStatus, isDaily, runBadge, sheetsSummary } from "../lib/runs";
 
@@ -100,12 +102,26 @@ function ActiveRun({ run }: { run: RunSummary }) {
 
 function RunStats({ active }: { active: RunSummary | null | undefined }) {
   const stats = useQuery(statsQuery()).data;
+  const refresh = useRefreshCounts();
+  const toast = useToast();
   // the live bar of a daily run
   const live = active && isDaily(active) ? active : null;
   return (
     <div className="stats-row">
       <div className="stat">
-        <span className="stat__label">Total cases</span>
+        <span className="stat__label with-icon" data-space="small">
+          Total cases
+          <button
+            type="button"
+            className="stat__action"
+            aria-label="Refresh counts"
+            disabled={refresh.isPending}
+            aria-busy={refresh.isPending}
+            onClick={() => refresh.mutate({}, { onError: (error) => toast(errorMessage(error), "danger") })}
+          >
+            <RefreshCw className="icon" data-size="small" data-spin={refresh.isPending || undefined} aria-hidden="true" />
+          </button>
+        </span>
         <span className="stat__value">{formatCount(stats?.total_cases)}</span>
         {stats?.unique_cases != null && stats.unique_cases !== stats.total_cases && (
           <span className="stat__note">{formatCount(stats.unique_cases)} unique</span>

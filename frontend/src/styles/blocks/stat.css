@@ -16,6 +16,26 @@
   font-size: var(--text-md);
 }
 
+.stat__action {
+  display: inline-flex;
+  padding: var(--space-3xs);
+  margin: calc(var(--space-3xs) * -1) 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--color-subtle);
+  cursor: pointer;
+
+  &:enabled:hover {
+    color: var(--color-ink);
+    background: var(--color-chip);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
 .stat__value {
   font-size: var(--text-stat);
   font-weight: var(--weight-semibold);
