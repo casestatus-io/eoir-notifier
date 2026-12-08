@@ -32,7 +32,7 @@ it("offers Retry per failed sheet and Retry failed when more than one failed", a
   expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
   const summary = screen.getByRole("region", { name: "Failures" });
   expect(within(summary).getByText("2 sheets failed")).toBeInTheDocument();
-  expect(within(summary).getByText("APIError")).toBeInTheDocument();
+  expect(within(summary).getByText("Google Sheets error")).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "Retry Asylum docket" }));
   await waitFor(() => expect(seen.some((r) => r.path === "/api/runs/7/sheets/a/retry")).toBe(true));
@@ -112,5 +112,5 @@ it("shows percent done for a running run and its running sheet", async () => {
 it("lists a retried sheet's earlier failures", async () => {
   const retried = makeSheetRun({ attempts: [{ error_type: "SendError", finished_at: "2026-12-05T10:15:00Z" }] });
   show(makeRun({ sheets: [retried] }));
-  expect(await screen.findByText(/^Failed .+: SendError$/)).toBeInTheDocument();
+  expect(await screen.findByText(/^Failed .+: Some emails failed to send$/)).toBeInTheDocument();
 });

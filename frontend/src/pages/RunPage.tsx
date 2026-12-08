@@ -24,7 +24,7 @@ import {
   unit,
 } from "../lib/format";
 import { statusOf } from "../lib/errors";
-import { casesPercent, displayStatus, isActive, runBadge, runErrorLabel } from "../lib/runs";
+import { casesPercent, displayStatus, errorLabel, isActive, runBadge } from "../lib/runs";
 
 const route = getRouteApi("/runs/$runId");
 
@@ -134,7 +134,7 @@ function RunFailure({ errorType }: { errorType: string }) {
   return (
     <section className="alert" aria-label="Failures">
       <div className="alert__title">
-        {runErrorLabel(errorType)}
+        {errorLabel(errorType)}
       </div>
     </section>
   );
@@ -150,7 +150,7 @@ function Failures({ sheets }: { sheets: SheetRunView[] }) {
         {sheets.map((s) => (
           <div key={s.spreadsheet_id} className="alert__item">
             <dt>{s.label ?? s.spreadsheet_id}</dt>
-            <dd>{s.error_type ?? "Unknown error"}</dd>
+            <dd>{errorLabel(s.error_type)}</dd>
           </div>
         ))}
       </dl>
@@ -220,7 +220,7 @@ function SheetTable({
                   {s.organization_name && <div className="small muted truncate">{s.organization_name}</div>}
                   {s.attempts.map((a) => (
                     <div key={a.finished_at} className="small muted truncate">
-                      Failed {formatDateTime(a.finished_at)}: {a.error_type ?? "Unknown error"}
+                      Failed {formatDateTime(a.finished_at)}: {errorLabel(a.error_type)}
                     </div>
                   ))}
                 </td>

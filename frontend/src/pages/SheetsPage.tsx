@@ -11,6 +11,7 @@ import { useNewRun } from "../components/NewRunDialog";
 import { PageHead } from "../components/PageHead";
 import { SheetLink } from "../components/SheetLink";
 import { formatCount, unit, usagePercent, usageTone } from "../lib/format";
+import { errorLabel } from "../lib/runs";
 
 export function SheetsPage() {
   const sheets = useQuery(sheetsQuery());
@@ -103,7 +104,7 @@ function SheetRow({ organization, sheet: s }: { organization: OrganizationView; 
         <SheetLink spreadsheetId={s.spreadsheet_id} label={s.label} />
         {!s.enabled && <Badge>Disabled</Badge>}
         {s.count_error_type && (
-          <Badge tone="danger" title={s.count_error_type}>
+          <Badge tone="danger" title={errorLabel(s.count_error_type)}>
             Count failed
           </Badge>
         )}

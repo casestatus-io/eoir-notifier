@@ -92,7 +92,20 @@ export function sheetsSummary(run: RunSummary): {
   return { text: `${formatCount(run.n_done)} of ${total}`, failed: false };
 }
 
-/** Describe a run's failure outside any sheet. */
-export function runErrorLabel(errorType: string): string {
-  return errorType === "TaskDied" ? "The worker stopped" : errorType;
+const ERROR_LABELS: Record<string, string> = {
+  APIError: "Google Sheets error",
+  ConfigError: "Invalid config",
+  PermissionDenied: "No access to the spreadsheet",
+  SendError: "Some emails failed to send",
+  SpreadsheetNotFound: "Spreadsheet not found",
+  TaskDied: "The worker stopped",
+  TimeoutError: "Timed out",
+  TransportError: "Couldn't reach Google",
+  WorksheetNotFound: "Worksheet not found",
+};
+
+/** Describe a failure by its error type, falling back to the type's name. */
+export function errorLabel(errorType: string | null | undefined): string {
+  if (!errorType) return "Unknown error";
+  return ERROR_LABELS[errorType] ?? errorType;
 }
