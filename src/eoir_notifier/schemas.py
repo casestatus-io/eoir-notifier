@@ -149,7 +149,7 @@ class RunStats(_Base):
     total_cases: int | None
     # total_cases, counting a case on several sheets once
     unique_cases: int | None
-    # completed scheduled normal runs since `since`; None when there are none
+    # completed scheduled normal runs since `since` that processed cases; None when there are none
     average_daily_seconds: float | None
     n_daily_runs: int
     # finished runs since `since`, oldest first

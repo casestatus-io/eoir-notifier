@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 
+import msgspec
 import pytest
 
 from eoir_notifier import views
@@ -90,3 +91,31 @@ def test_skipped_sheet_is_left_out_of_the_cases_total():
         run_id=1, position=2, spreadsheet_id="skipped", status=SheetStatus.SKIPPED
     )
     assert summary(minutes=10, extra_sheets=(skipped,)).cases_total == 160
+
+
+def test_average_daily_run_leaves_out_runs_that_processed_no_cases():
+    def finished(run_id: int, seconds: int) -> Run:
+        return msgspec.structs.replace(
+            run(RunStatus.COMPLETED, Trigger.SCHEDULE),
+            id=run_id,
+            finished_at=T0 + dt.timedelta(seconds=seconds),
+        )
+
+    sheets = {
+        1: [SheetRun(run_id=1, position=0, spreadsheet_id="a", cases_done=100)],
+        2: [
+            SheetRun(
+                run_id=2, position=0, spreadsheet_id="a", status=SheetStatus.SKIPPED
+            )
+        ],
+    }
+    stats = views.run_stats(
+        [finished(1, 7200), finished(2, 5)],
+        sheets,
+        since=T0,
+        total_cases=None,
+        unique_cases=None,
+    )
+    assert stats.average_daily_seconds == 7200
+    assert stats.n_daily_runs == 1
+    assert len(stats.series) == 2

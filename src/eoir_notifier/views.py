@@ -189,12 +189,13 @@ def run_stats(
         duration = run.duration_seconds
         if run.started_at is None or duration is None:
             continue
+        cases = Totals.of(sheets.get(run.id, [])).cases_done
         series.append(
             RunPoint(
                 id=run.id,
                 started_at=run.started_at,
                 duration_seconds=duration,
-                cases=Totals.of(sheets.get(run.id, [])).cases_done,
+                cases=cases,
                 status=run.status,
                 trigger=run.trigger,
                 schedule_name=run.schedule_name,
@@ -205,6 +206,7 @@ def run_stats(
             run.status is RunStatus.COMPLETED
             and run.trigger is Trigger.SCHEDULE
             and run.mode is Mode.NORMAL
+            and cases
         ):
             daily.append(duration)
     return RunStats(
