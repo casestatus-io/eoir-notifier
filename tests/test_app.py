@@ -44,7 +44,7 @@ def start(client, **body):
 class TestStartup:
     def test_refuses_to_start_without_required_env(self, monkeypatch, tmp_path):
         monkeypatch.chdir(tmp_path)  # no .env
-        for name in ("GOOGLE_KEY_JSON", "EOIR_API_URL", "MAILGUN_API_KEY"):
+        for name in ("GOOGLE_KEY_JSON", "MAILGUN_API_KEY"):
             monkeypatch.delenv(name, raising=False)
         with pytest.raises(EnvValidationError):
             create_app()

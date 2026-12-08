@@ -16,7 +16,6 @@ REQUIRED_ENV = {
     "GOOGLE_KEY_JSON": base64.b64encode(
         json.dumps({"type": "service_account"}).encode()
     ).decode(),
-    "EOIR_API_URL": "http://eoir.test",
     "EOIR_API_SECRET": "secret",
     "MAILGUN_API_KEY": "mg-key",
     "MAILGUN_DOMAIN": "mg.example.com",
@@ -36,7 +35,7 @@ class TestFromEnv:
     def test_minimal(self, required_env):
         settings = Settings.from_env()
         assert settings.google_key == {"type": "service_account"}
-        assert settings.eoir_api_url == "http://eoir.test"
+        assert settings.eoir_api_url == "https://eoir.casestatus.io"
         assert settings.sentry_dsn is None
 
     @pytest.mark.parametrize("name", sorted(REQUIRED_ENV))

@@ -25,11 +25,11 @@ class Settings:
     """Secrets and environment. Organizations, sheets and schedule live in config.toml."""
 
     google_key: dict
-    eoir_api_url: str
     eoir_api_secret: str
     mailgun_api_key: str
     mailgun_domain: str
     email_from_address: str
+    eoir_api_url: str = "https://eoir.casestatus.io"
     config_path: Path = Path("config.toml")
     database_path: Path = Path("data/eoir-notifier.sqlite")
     support_url: str | None = None
@@ -53,7 +53,7 @@ class Settings:
         google_key_json = env.str("GOOGLE_KEY_JSON", validate=not_blank)
         settings = cls(
             google_key={},
-            eoir_api_url=env.str("EOIR_API_URL", validate=not_blank),
+            eoir_api_url=_opt(env, "EOIR_API_URL") or cls.eoir_api_url,
             eoir_api_secret=env.str("EOIR_API_SECRET", validate=not_blank),
             mailgun_api_key=env.str("MAILGUN_API_KEY", validate=not_blank),
             mailgun_domain=env.str("MAILGUN_DOMAIN", validate=not_blank),
