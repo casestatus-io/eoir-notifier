@@ -136,5 +136,6 @@ export function useRefreshCounts() {
       // total cases sums sheet counts
       return queryClient.invalidateQueries({ queryKey: getRunStatsQueryKey() });
     },
+    onError: (error) => toast(errorMessage(error), "danger"),
   });
 }

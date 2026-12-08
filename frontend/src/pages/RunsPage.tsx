@@ -12,9 +12,7 @@ import { NewRunButton } from "../components/NewRunDialog";
 import { PageHead } from "../components/PageHead";
 import { RunMeter } from "../components/RunMeter";
 import { Status } from "../components/Status";
-import { useToast } from "../components/Toast";
 import { useRunProgress } from "../components/useRunProgress";
-import { errorMessage } from "../lib/errors";
 import { formatCount, formatDateTime, formatDuration, formatPercent, formatUpcoming, timezoneName } from "../lib/format";
 import { casesPercent, displayStatus, isDaily, runBadge, sheetsSummary } from "../lib/runs";
 
@@ -103,7 +101,6 @@ function ActiveRun({ run }: { run: RunSummary }) {
 function RunStats({ active }: { active: RunSummary | null | undefined }) {
   const stats = useQuery(statsQuery()).data;
   const refresh = useRefreshCounts();
-  const toast = useToast();
   // the live bar of a daily run
   const live = active && isDaily(active) ? active : null;
   return (
@@ -117,7 +114,7 @@ function RunStats({ active }: { active: RunSummary | null | undefined }) {
             aria-label="Refresh counts"
             disabled={refresh.isPending}
             aria-busy={refresh.isPending}
-            onClick={() => refresh.mutate({}, { onError: (error) => toast(errorMessage(error), "danger") })}
+            onClick={() => refresh.mutate({})}
           >
             <RefreshCw className="icon" data-size="small" data-spin={refresh.isPending || undefined} aria-hidden="true" />
           </button>

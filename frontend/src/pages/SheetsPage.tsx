@@ -7,7 +7,6 @@ import { Badge } from "../components/Badge";
 import { ConfigSource } from "../components/ConfigSource";
 import { EmptyState } from "../components/EmptyState";
 import { Meter } from "../components/Meter";
-import { MutationError } from "../components/MutationError";
 import { useNewRun } from "../components/NewRunDialog";
 import { PageHead } from "../components/PageHead";
 import { SheetLink } from "../components/SheetLink";
@@ -33,7 +32,6 @@ export function SheetsPage() {
           <RefreshCw className="icon" data-spin={refresh.isPending || undefined} aria-hidden="true" />
         </button>
       </PageHead>
-      <MutationError mutation={refresh} />
       {sheets.isError && !sheets.data && <EmptyState>Couldn't load sheets.</EmptyState>}
       {sheets.data &&
         (sheets.data.organizations.length ? (
