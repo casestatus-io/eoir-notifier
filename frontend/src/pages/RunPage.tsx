@@ -63,7 +63,7 @@ function RunView({ run }: { run: RunDetail }) {
         }
         sub={!active && <Summary run={run} />}
       >
-        <div className="cluster grow" data-align="baseline">
+        <div className="cluster grow">
           <h1 className="page-title">{formatDateTime(run.started_at ?? run.created_at)}</h1>
           <span className="cluster" data-space="small" data-align="baseline" aria-live="polite">
             <Status status={status} />
