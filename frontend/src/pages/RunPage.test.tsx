@@ -30,6 +30,7 @@ it("offers Retry per failed sheet and Retry failed when more than one failed", a
   expect(screen.getByRole("button", { name: "Retry Asylum docket" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Retry Detained" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
+  expect(screen.getByText("2 of 3 sheets failed")).toBeInTheDocument();
   expect(within(screen.getByRole("row", { name: /Asylum docket/ })).getByText("Google Sheets error")).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "Retry Asylum docket" }));
@@ -42,9 +43,10 @@ it("shows no Retry failed for a single failure", async () => {
   expect(screen.queryByRole("button", { name: "Retry failed" })).not.toBeInTheDocument();
 });
 
-it("offers no retries when nothing failed", async () => {
+it("summarizes a finished run and offers no retries when nothing failed", async () => {
   show(makeRun({ sheets: [done] }));
   await screen.findByText("Appeals");
+  expect(screen.getByText("2h 21m, 300 cases, 6 emails")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Retry/ })).not.toBeInTheDocument();
 });
 

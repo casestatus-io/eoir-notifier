@@ -61,6 +61,7 @@ function RunView({ run }: { run: RunDetail }) {
             Runs
           </Link>
         }
+        sub={!active && <Summary run={run} />}
       >
         <div className="cluster grow" data-align="baseline">
           <h1 className="page-title">{formatDateTime(run.started_at ?? run.created_at)}</h1>
@@ -105,21 +106,38 @@ function emptyMessage(run: RunDetail): string {
   return "This run had no sheets.";
 }
 
+/** Summarize a finished run: "2h 17m, 4,198 cases, 12 emails, 2 of 9 sheets failed". */
+function Summary({ run }: { run: RunDetail }) {
+  const parts = [
+    run.duration_seconds != null && formatDuration(run.duration_seconds),
+    plural(run.cases_done, "case"),
+    run.mode === "normal" && plural(run.emails_sent, "email"),
+  ].filter(Boolean);
+  return (
+    <p className="muted tabular">
+      {parts.join(", ")}
+      {run.n_failed > 0 && (
+        <>
+          , <span data-tone="danger">{`${formatCount(run.n_failed)} of ${plural(run.n_sheets, "sheet")} failed`}</span>
+        </>
+      )}
+    </p>
+  );
+}
+
 function Progress({ run }: { run: RunDetail }) {
   const progress = useRunProgress(run);
-  const { running, elapsed, percent } = progress;
-  const cases =
-    running && run.cases_total != null
-      ? `${formatCount(run.cases_done)} of ${formatCount(run.cases_total)} cases`
-      : plural(run.cases_done, "case");
-  let lead = elapsed == null ? DASH : `Finished in ${formatDuration(elapsed)}`;
-  if (running) lead = percent == null ? "" : formatPercent(percent);
+  if (!progress.running) return null;
+  const { percent } = progress;
   return (
     <div className="flow tabular" data-space="small">
       <div className="progress-line cluster">
-        <span className="progress-line__lead grow">{lead}</span>
-        {run.mode === "normal" && !running && <span className="muted">{plural(run.emails_sent, "email")}</span>}
-        <span className="muted">{cases}</span>
+        <span className="progress-line__lead grow">{percent != null && formatPercent(percent)}</span>
+        <span className="muted">
+          {run.cases_total == null
+            ? plural(run.cases_done, "case")
+            : `${formatCount(run.cases_done)} of ${formatCount(run.cases_total)} cases`}
+        </span>
       </div>
       <RunMeter progress={progress} />
     </div>
