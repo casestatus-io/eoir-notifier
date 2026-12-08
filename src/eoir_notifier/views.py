@@ -252,7 +252,10 @@ def _seconds_left(
         if sheet is current and sheet.cases_total is not None:
             remaining += max(sheet.cases_total - sheet.cases_done, 0)
         else:
-            remaining += _cases_total(sheet, counts) or 0
+            total = _cases_total(sheet, counts)
+            if total is None:
+                return None
+            remaining += total
     rate = _rate(sheets, at)
     if not remaining:
         return 0.0
