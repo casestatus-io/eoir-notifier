@@ -87,7 +87,7 @@ function ActiveRun({ run }: { run: RunSummary }) {
           {run.cases_total == null ? " cases" : ` of ${formatCount(run.cases_total)} cases`}
         </span>
         {status !== "cancelling" && (
-          <button type="button" className="run-strip__cancel" onClick={() => setConfirming(true)}>
+          <button type="button" className="btn" data-variant="ghost" onClick={() => setConfirming(true)}>
             Cancel
           </button>
         )}

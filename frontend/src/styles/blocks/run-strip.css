@@ -4,25 +4,38 @@
   background: var(--color-surface-muted);
 }
 
-.run-strip__status .status {
-  font-weight: var(--weight-medium);
-  color: var(--color-ink);
+.run-strip:has(.run-strip__status) {
+  position: relative;
+
+  &:hover:not(:has(.btn:hover)) {
+    background: var(--color-chip);
+  }
+
+  & .btn {
+    position: relative;
+  }
 }
 
-.run-strip__status:hover .status {
-  text-decoration: underline;
-}
+/* Stretches over the strip, making the whole strip the target */
+.run-strip__status {
+  & .status {
+    font-weight: var(--weight-medium);
+    color: var(--color-ink);
+  }
 
-.run-strip__cancel {
-  font-weight: var(--weight-medium);
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--color-ink-soft);
-  cursor: pointer;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-l);
+  }
 
-  &:hover {
-    color: var(--color-danger);
+  &:focus-visible {
+    box-shadow: none;
+
+    &::after {
+      box-shadow: var(--focus-ring);
+    }
   }
 }
 

@@ -60,6 +60,15 @@
   }
 }
 
+.btn[data-variant="ghost"] {
+  background: transparent;
+  border-color: transparent;
+
+  &:hover {
+    background: var(--color-chip);
+  }
+}
+
 .btn[data-tone="danger"] {
   color: var(--color-danger);
 }
