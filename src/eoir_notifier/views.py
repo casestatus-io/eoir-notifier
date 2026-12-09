@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from eoir_notifier import quota
-from eoir_notifier.config import Mode, short_id
+from eoir_notifier.config import short_id
 from eoir_notifier.runs import RunStatus, Totals, Trigger
 from eoir_notifier.schemas import (
     OrganizationView,
@@ -205,7 +205,6 @@ def run_stats(
         if (
             run.status is RunStatus.COMPLETED
             and run.trigger is Trigger.SCHEDULE
-            and run.mode is Mode.NORMAL
             and cases
         ):
             daily.append(duration)

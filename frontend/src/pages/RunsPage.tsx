@@ -101,7 +101,7 @@ function ActiveRun({ run }: { run: RunSummary }) {
 function RunStats({ active }: { active: RunSummary | null | undefined }) {
   const stats = useQuery(statsQuery()).data;
   const refresh = useRefreshCounts();
-  // the live bar of a daily run
+  // the live bar of a scheduled run
   const live = active && isDaily(active) ? active : null;
   return (
     <div className="stats-row">
@@ -126,7 +126,7 @@ function RunStats({ active }: { active: RunSummary | null | undefined }) {
       </div>
       {stats?.average_daily_seconds != null && (
         <div className="stat">
-          <span className="stat__label">Avg daily run, 30 days</span>
+          <span className="stat__label">Avg scheduled run, 30 days</span>
           <span className="stat__value">{formatDuration(stats.average_daily_seconds)}</span>
         </div>
       )}

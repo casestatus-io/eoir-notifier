@@ -335,7 +335,7 @@ class TestRuns:
         response = client.post(f"/api/runs/{run_id}/sheets/nope/retry", json={})
         assert response.status_code == 404
 
-    def test_stats_average_only_completed_scheduled_normal_runs(self, client, db_path):
+    def test_stats_average_only_completed_scheduled_runs(self, client, db_path):
         async def seed():
             async with open_store(db_path) as store:
                 for trigger, mode, status in [
@@ -359,7 +359,7 @@ class TestRuns:
 
         body = client.get("/api/runs/stats").json()
         assert len(body["series"]) == 4
-        assert body["n_daily_runs"] == 1
+        assert body["n_daily_runs"] == 2
         assert body["average_daily_seconds"] is not None
         assert {p["status"] for p in body["series"]} == {"completed", "failed"}
         assert all(p["cases"] == 5 for p in body["series"])

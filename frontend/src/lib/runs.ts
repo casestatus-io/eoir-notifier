@@ -31,8 +31,8 @@ export function isActive(status: RunStatus): boolean {
   return status === "queued" || status === "running";
 }
 
-export function isDaily(run: Pick<RunPoint, "trigger" | "mode">): boolean {
-  return run.trigger === "schedule" && run.mode === "normal";
+export function isDaily(run: Pick<RunPoint, "trigger">): boolean {
+  return run.trigger === "schedule";
 }
 
 /** Return a started run's seconds up to `now`, less the time it spent failed before retries. */

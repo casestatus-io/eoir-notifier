@@ -51,7 +51,7 @@ function hoursTick(h: number): string {
 
 type Props = { series: RunPoint[] | undefined; live?: RunSummary | null };
 
-/** Chart daily run times as bars; failed runs are red. */
+/** Chart scheduled run times as bars; failed runs are red. */
 function RunChart({ series, live: run }: Props) {
   const now = useNow(Boolean(run?.started_at), LIVE_TICK_MS);
   const daily = useMemo(() => {
@@ -86,7 +86,7 @@ function RunChart({ series, live: run }: Props) {
       </div>
       <div className="visually-hidden">
         <table>
-          <caption>Daily runs, last 30 days</caption>
+          <caption>Scheduled runs, last 30 days</caption>
           <thead>
             <tr>
               <th>Started</th>
