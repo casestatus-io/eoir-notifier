@@ -222,7 +222,7 @@ async def process_sheet(ctx: RunContext, sheet_run: SheetRun) -> None:
         await sheet.apply_updates(sheets, spreadsheet_id, updates)
     else:
         logger.info("skipping writeback")
-    n_changes = sum(1 for r in report_rows if r.changed)
+    n_changes = sum(1 for r in report_rows if r.counts_as_change)
     n_errors = sum(1 for r in report_rows if r.has_reportable_error)
     await store.mark_done(
         run_id, spreadsheet_id, n_changes=n_changes, n_errors=n_errors

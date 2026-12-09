@@ -350,6 +350,20 @@
   No hearings in the next 60 days. Next up: Jane Doe, August 11.
   '''
 # ---
+# name: test_case_text[newly unavailable]
+  '''
+  NEXT 60 DAYS
+  ------------
+  
+  No upcoming hearings scheduled.
+  
+  
+  NEEDS ATTENTION
+  ---------------
+  
+  Nadia Haddad, A999999999 (Venezuela) - Case unavailable
+  '''
+# ---
 # name: test_case_text[next hearing is past the window]
   '''
   NEXT 60 DAYS

@@ -116,6 +116,17 @@ class TestReportBuckets:
         )
         assert len(report.errors) == 1
 
+    @pytest.mark.parametrize(
+        "status", [LookupStatus.NOT_FOUND, LookupStatus.UNAVAILABLE]
+    )
+    def test_final_lookup_status_counts_as_change_only_when_new(self, status):
+        new = make_report_row(RowStatus.LOOKUP_ERROR, status=status)
+        repeat = make_report_row(
+            RowStatus.LOOKUP_ERROR, status=status, prior_status=status.value
+        )
+        assert new.counts_as_change is True
+        assert repeat.counts_as_change is False
+
     def test_not_found_is_not_reported_again_on_later_runs(self):
         report = make_report(
             [
@@ -179,10 +190,24 @@ class TestReportBuckets:
         assert "NOW IN EOIR" in render_text(report)
         assert "New cases in the spreadsheet" not in render_html(report)
 
-    def test_unavailable_alone_is_not_worth_an_email(self):
+    def test_unavailable_is_reported_the_day_it_starts(self):
         report = make_report(
             [make_report_row(RowStatus.LOOKUP_ERROR, status=LookupStatus.UNAVAILABLE)]
         )
+        assert len(report.errors) == 1
+        assert report.should_send is True
+
+    def test_unavailable_is_not_reported_again_on_later_runs(self):
+        report = make_report(
+            [
+                make_report_row(
+                    RowStatus.LOOKUP_ERROR,
+                    status=LookupStatus.UNAVAILABLE,
+                    prior_status=LookupStatus.UNAVAILABLE.value,
+                )
+            ]
+        )
+        assert report.errors == []
         assert report.should_send is False
 
     @pytest.mark.parametrize(
@@ -930,9 +955,18 @@ CASES = [
         ),
     ),
     case(
-        "unavailable case is left out",
+        "newly unavailable",
         make_report_row(
             RowStatus.LOOKUP_ERROR, name="Nadia Haddad", status=LookupStatus.UNAVAILABLE
+        ),
+    ),
+    case(
+        "unavailable case is left out",
+        make_report_row(
+            RowStatus.LOOKUP_ERROR,
+            name="Nadia Haddad",
+            status=LookupStatus.UNAVAILABLE,
+            prior_status=LookupStatus.UNAVAILABLE.value,
         ),
         make_report_row(
             ChangeKind.MOVED_EARLIER, date="2026-05-26", prior_date="2026-06-30"

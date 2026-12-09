@@ -104,6 +104,14 @@ class ReportRow:
         return self.kind is not None
 
     @property
+    def counts_as_change(self) -> bool:
+        """Whether the row counts toward the run's change total."""
+        status = self.result.status
+        if status in (LookupStatus.NOT_FOUND, LookupStatus.UNAVAILABLE):
+            return self.row.prior.lookup_status != status.value
+        return self.changed
+
+    @property
     def updated_today(self) -> bool:
         return self.changed and self.kind not in (
             RowStatus.NOW_TRACKING,
@@ -209,16 +217,16 @@ class ReportRow:
     def has_reportable_error(self) -> bool:
         """Whether a failed lookup is flagged in the emails."""
         status = self.result.status
-        # Unavailable cases can't be fixed
-        if status in (LookupStatus.OK, LookupStatus.UNAVAILABLE):
+        if status is LookupStatus.OK:
             return False
+        is_new = self.row.prior.lookup_status != status.value
+        if status is LookupStatus.UNAVAILABLE:
+            # Can't be fixed, so it's only flagged the day it starts.
+            return is_new
         if status is LookupStatus.NOT_FOUND:
             # Affirmative cases are expected to be missing until they're
             # referred to court. Anything else is flagged the day it starts.
-            return (
-                not self.row.is_affirmative
-                and self.row.prior.lookup_status != status.value
-            )
+            return not self.row.is_affirmative and is_new
         return True
 
     @property
