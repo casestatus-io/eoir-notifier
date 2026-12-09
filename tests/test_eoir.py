@@ -16,6 +16,15 @@ def retry_later(retry_after: int, status_code: int = 503) -> httpx2.Response:
     )
 
 
+def upstream_error() -> httpx2.Response:
+    return httpx2.Response(502, json={}, headers={"x-request-id": "abc"})
+
+
+def unreachable() -> httpx2.Response:
+    """A gateway's 502 while eoir-api is down: no request ID."""
+    return httpx2.Response(502, text="Bad Gateway")
+
+
 class TestLookup:
     async def test_returns_the_case(self, case_response):
         client = make_eoir_client(
@@ -45,7 +54,7 @@ class TestLookup:
         responses = [
             retry_later(300),
             retry_later(12, status_code=429),
-            httpx2.Response(502, json={}),
+            upstream_error(),
             httpx2.Response(200, json=case_response() | {"cached": True}),
         ]
         client = make_eoir_client(lambda request: responses.pop(0))
@@ -146,6 +155,36 @@ class TestRetryLater:
         assert result.status == LookupStatus.ERROR
         assert len(attempts) == 1
         assert sleeps == []
+
+
+class TestUnreachable:
+    async def test_waits_out_a_restart_beyond_max_attempts(self, sleeps, case_response):
+        responses = [unreachable()] * 5 + [httpx2.Response(200, json=case_response())]
+        client = make_eoir_client(lambda request: responses.pop(0))
+        stats = eoir.LookupStats()
+
+        result = await eoir.lookup(client, "999999999", "VE", stats=stats)
+
+        assert result.ok
+        assert sleeps == [eoir.UNREACHABLE_DELAY] * 5
+        assert stats.n_upstream == 5
+
+    async def test_gives_up_when_wait_budget_is_spent(self, sleeps):
+        client = make_eoir_client(lambda request: unreachable())
+
+        result = await eoir.lookup(client, "999999999", "VE")
+
+        assert result.status == LookupStatus.ERROR
+        waits = sleeps[: -(eoir.MAX_ATTEMPTS - 1)]
+        assert sum(waits) == eoir.MAX_UNREACHABLE_WAIT
+
+    async def test_upstream_errors_still_fail_after_max_attempts(self, sleeps):
+        client = make_eoir_client(lambda request: upstream_error())
+
+        result = await eoir.lookup(client, "999999999", "VE")
+
+        assert result.status == LookupStatus.ERROR
+        assert sleeps == [1, 2]
 
 
 def test_real_network_is_blocked():

@@ -29,6 +29,9 @@ MAX_ATTEMPTS = 3
 MAX_RETRY_WAIT = 900
 # Shortest wait between those retries
 MIN_RETRY_DELAY = 5
+# Seconds to waiting while eoir-api is unreachable, e.g. restarting.
+MAX_UNREACHABLE_WAIT = 90
+UNREACHABLE_DELAY = 5
 
 
 class LookupStatus(StrEnum):
@@ -94,6 +97,10 @@ class LookupStats:
         logger.warning(message, status_code=error.status_code, delay=delay)
 
 
+def _eoir_api_is_unreachable_error(error: APIError) -> bool:
+    return isinstance(error, ServerError) and error.request_id is None
+
+
 async def lookup(
     client: eoir_api_client.AsyncClient,
     a_number: str,
@@ -106,6 +113,7 @@ async def lookup(
     stats = stats or LookupStats()
     stats.n_lookups += 1
     waited = 0.0
+    unreachable = 0.0
     failures = 0
     while True:
         started = time.monotonic()
@@ -123,6 +131,14 @@ async def lookup(
             stats.record_failure(error, delay)
             await sleep(delay)
         except (ServerError, NetworkError) as error:
+            if (
+                _eoir_api_is_unreachable_error(error)
+                and unreachable < MAX_UNREACHABLE_WAIT
+            ):
+                unreachable += UNREACHABLE_DELAY
+                stats.record_failure(error, UNREACHABLE_DELAY)
+                await sleep(UNREACHABLE_DELAY)
+                continue
             failures += 1
             if failures == MAX_ATTEMPTS:
                 stats.record_failure(error)
