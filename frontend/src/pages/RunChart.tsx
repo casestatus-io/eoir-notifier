@@ -80,7 +80,7 @@ function RunChart({ series, live: run }: Props) {
             <XAxis dataKey="id" tick={false} tickLine={false} axisLine={X_AXIS_LINE} height={1} />
             <YAxis ticks={hourTicks} domain={[0, hourTicks[2]]} tickFormatter={hoursTick} {...Y_AXIS} />
             <Tooltip content={ChartTooltip} cursor={false} isAnimationActive={false} />
-            <Bar dataKey="hours" radius={2} maxBarSize={14} isAnimationActive={false} shape={StatusBar} />
+            <Bar dataKey="hours" radius={2} maxBarSize={40} minPointSize={2}isAnimationActive={false} shape={StatusBar} />
           </BarChart>
         </ResponsiveContainer>
       </div>
