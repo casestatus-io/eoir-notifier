@@ -47,7 +47,6 @@ CHANGES_CAP = 20
 NOW_TRACKING_CAP = 10
 DECIDED_CAP = 20
 DEADLINES_CAP = 20
-DEADLINE_REMINDER_DAYS = frozenset({14, 7, 3, 1, 0})
 # Past this many, an outage is summarized as a count instead of a list of names.
 RETRYING_LIST_MAX = 5
 
@@ -380,12 +379,6 @@ class Report:
         return [d for d in self.deadlines if (d.due - self.today).days <= 7]
 
     @property
-    def deadline_reminder_day(self) -> bool:
-        return any(
-            (d.due - self.today).days in DEADLINE_REMINDER_DAYS for d in self.deadlines
-        )
-
-    @property
     def briefs_set(self) -> list[Deadline]:
         return [d for d in self.deadlines if d.changed]
 
@@ -460,11 +453,7 @@ class Report:
     @property
     def should_send(self) -> bool:
         return bool(
-            self.has_news
-            or self.now_tracking
-            or self.now_in_eoir
-            or self.errors
-            or self.deadline_reminder_day
+            self.has_news or self.now_tracking or self.now_in_eoir or self.errors
         )
 
     @property
