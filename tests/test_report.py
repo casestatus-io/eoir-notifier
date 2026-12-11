@@ -595,12 +595,7 @@ class TestAppealDeadlines:
         )
 
     @pytest.mark.parametrize("days", [14, 7, 3, 1, 0])
-    def test_reminder_days_send(self, days):
-        report = make_report([make_report_row(appeal_due=due_in(days))])
-        assert report.should_send is True
-
-    @pytest.mark.parametrize("days", [15, 13, 8, 6, 2])
-    def test_other_days_do_not_send(self, days):
+    def test_pending_deadline_alone_does_not_send(self, days):
         report = make_report([make_report_row(appeal_due=due_in(days))])
         assert report.should_send is False
 
@@ -690,11 +685,10 @@ class TestBriefDeadlines:
     def test_excludes_cases_without_a_pending_deadline(self, row):
         assert make_report([row]).deadlines.rows == []
 
-    @pytest.mark.parametrize(("days", "sends"), [(7, True), (10, False)])
-    def test_known_deadline_sends_on_reminder_days_only(self, days, sends):
-        due = due_in(days)
+    def test_known_deadline_does_not_send(self):
+        due = due_in(7)
         report = make_report([make_report_row(brief_due=due, prior_brief_due=due)])
-        assert report.should_send is sends
+        assert report.should_send is False
 
     def test_new_deadline_sends(self):
         report = make_report([make_report_row(brief_due=due_in(20), date="")])

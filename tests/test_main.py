@@ -132,19 +132,24 @@ class TestRun:
 
         assert mail.messages[0]["data"]["subject"] == "Case report for July 26"
 
-    async def test_appeal_reminder_day_sends_without_changes(
+    async def test_appeal_due_without_changes_sends_only_to_recipients_who_opted_in(
         self, go, case_response, mail
     ):
         row = TRACKED_ROW.copy()
         row[4] = "2026-08-06"  # prior date matches the API fixture
+        sheets = make_sheets(
+            [row],
+            recipients=[("a@example.com", "no"), ("b@example.com", "yes")],
+        )
 
         await go(
-            make_sheets([row]),
+            sheets,
             eoir_api(
                 partial(case_response, Proceeding={"DateAppealDue": "2026-08-02"})
             ),
         )
 
+        assert mail.sent == ["b@example.com"]
         data = mail.messages[0]["data"]
         assert data["subject"] == "1 appeal due this week"
         assert "August 2\nJane Doe has an appeal due in 7 days." in data["text"]
