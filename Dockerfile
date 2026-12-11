@@ -1,6 +1,6 @@
 ##### Python base #####
 
-FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS python-base
+FROM python:3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e AS python-base
 
 RUN apt-get update \
   && apt-get upgrade -y \
@@ -14,7 +14,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b1
 
 ##### Frontend build #####
 
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS frontend
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS frontend
 
 WORKDIR /workspace/app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
