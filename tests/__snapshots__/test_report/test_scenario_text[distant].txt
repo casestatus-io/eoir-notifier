@@ -1,4 +1,4 @@
-EOIR Case Tracking (demo)
+EOIR Notifier
 1 case changed
 2 cases checked
 
@@ -9,7 +9,7 @@ CHANGES
 Luis Ramirez had their IH moved 126 days later, to March 8, 2027 at 8:30 AM.
 Was November 2.
 26 Federal Plaza with Judge Roe.
-567890123 (Guatemala)
+999000018 (Guatemala)
 
 
 NEXT 60 DAYS

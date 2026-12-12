@@ -317,14 +317,14 @@ class TestRetrying:
                 make_report_row(
                     RowStatus.LOOKUP_ERROR,
                     name="Doe, JOHN",
-                    a_number="A123-456-789",
+                    a_number="A999-000-001",
                     nationality="Venezuela",
                     status=LookupStatus.ERROR,
                 ),
                 make_report_row(
                     RowStatus.LOOKUP_ERROR,
                     name="Elena Vasquez",
-                    a_number="A902-155-370",
+                    a_number="A999-000-016",
                     nationality="Colombia",
                     status=LookupStatus.ERROR,
                 ),
@@ -332,8 +332,8 @@ class TestRetrying:
         )
         assert report.retrying_note == (
             "These cases couldn't be checked today because ACIS was unavailable: "
-            "Doe, JOHN (A123456789, Venezuela); "
-            "Elena Vasquez (A902155370, Colombia). "
+            "Doe, JOHN (A999000001, Venezuela); "
+            "Elena Vasquez (A999000016, Colombia). "
             "They'll be tried again tomorrow."
         )
 
@@ -343,7 +343,7 @@ class TestRetrying:
                 make_report_row(
                     RowStatus.LOOKUP_ERROR,
                     name="",
-                    a_number="A123-456-789",
+                    a_number="A999-000-001",
                     nationality="Venezuela",
                     status=LookupStatus.ERROR,
                 )
@@ -351,7 +351,7 @@ class TestRetrying:
         )
         assert report.retrying_note.startswith(
             "This case couldn't be checked today because ACIS was unavailable: "
-            "A-Number A123456789 (Venezuela)."
+            "A-Number A999000001 (Venezuela)."
         )
 
     def test_an_outage_is_summarized_as_a_count(self):

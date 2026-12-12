@@ -1,4 +1,4 @@
-EOIR Case Tracking (demo)
+EOIR Notifier
 3 cases decided
 3 cases checked
 
@@ -9,15 +9,15 @@ DECIDED
 Juan Reyes: Ordered removal on May 19.
 MCH was yesterday.
 Appeal due Thursday, June 18.
-243012264 (Venezuela)
+999000004 (Venezuela)
 
 Fatima Barre: Granted voluntary departure on May 21.
 Appeal due Saturday, June 20.
-918227540 (Somalia)
+999000005 (Somalia)
 
 Andres Pineda: Issued a decision on May 20.
 The hearing on June 30 is off the calendar.
-604889113 (Guatemala)
+999000026 (Guatemala)
 
 Appeal dates are sourced from EOIR's portal. The judge's order or the case's circumstances may set a different date.
 

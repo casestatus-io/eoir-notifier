@@ -1,4 +1,4 @@
-EOIR Case Tracking (demo)
+EOIR Notifier
 2 brief deadlines set
 2 appeals due this week, 1 brief due this week, 8 cases checked
 

@@ -28,7 +28,7 @@ OUT = Path(__file__).resolve().parent.parent / ".scratch" / "preview"
 # Frozen so two runs are diffable while you tweak the renderer.
 NOW = dt.datetime(2026, 5, 23, 6, 4, tzinfo=dt.UTC)
 
-TITLE = "EOIR Case Tracking (demo)"
+TITLE = "EOIR Notifier"
 SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1FaKeSpReAdSh3etK3y/edit"
 SUPPORT_URL = "https://example.com/support"
 # What a mail client shows around the message.
@@ -144,7 +144,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.MOVED_EARLIER,
             name="Maria Gonzalez",
-            a_number="123456789",
+            a_number="999000001",
             date="2026-06-02",
             time="08:30",
             prior_date="2026-11-14",
@@ -153,7 +153,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.MOVED_EARLIER,
             name="Samuel Adeyemi",
-            a_number="812334901",
+            a_number="999000002",
             nationality="Nigeria",
             notes="Needs travel assistance from Poughkeepsie.",
             date="2026-06-18",
@@ -169,7 +169,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.MOVED_EARLIER,
             name="Beatriz Quispe",
-            a_number="208441663",
+            a_number="999000003",
             nationality="Peru",
             date="2026-06-05",
             time="08:30",
@@ -181,7 +181,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.CASE_DECIDED,
             name="Juan Reyes",
-            a_number="243012264",
+            a_number="999000004",
             date="",
             time="",
             judge=None,
@@ -198,7 +198,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.CASE_DECIDED,
             name="Fatima Barre",
-            a_number="918227540",
+            a_number="999000005",
             nationality="Somalia",
             notes="Counsel notified.",
             date="",
@@ -214,7 +214,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.MOVED_LATER,
             name="Jean-Baptiste Toussaint",
-            a_number="234567890",
+            a_number="999000006",
             nationality="Haiti",
             date="2027-01-20",
             time="08:30",
@@ -224,7 +224,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.DETAILS_CHANGED,
             name="Wei Chen",
-            a_number="345678901",
+            a_number="999000007",
             nationality="China",
             date="2026-09-15",
             time="08:30",
@@ -241,7 +241,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.DETAILS_CHANGED,
             name="Aleksander Nowak",
-            a_number="771903224",
+            a_number="999000008",
             nationality="Poland",
             date="2026-06-24",
             time="09:00",
@@ -260,7 +260,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.NEW_HEARING,
             name="Rosa Delgado",
-            a_number="501778220",
+            a_number="999000009",
             nationality="El Salvador",
             notes="Pro bono intake completed 4/12.",
             date="2026-08-11",
@@ -272,7 +272,7 @@ def busy() -> list[ReportRow]:
         _row(
             ChangeKind.HEARING_REMOVED,
             name="Ivan Petrov",
-            a_number="660112457",
+            a_number="999000010",
             nationality="Russia",
             date="",
             time="",
@@ -289,7 +289,7 @@ def busy() -> list[ReportRow]:
         _row(
             RowStatus.NOW_TRACKING,
             name="Amara Okonkwo",
-            a_number="456789012",
+            a_number="999000011",
             nationality="Nigeria",
             date="2026-05-28",
             time="08:30",
@@ -297,7 +297,7 @@ def busy() -> list[ReportRow]:
         _row(
             RowStatus.NOW_TRACKING,
             name="Hector Villalobos",
-            a_number="377604118",
+            a_number="999000012",
             nationality="Guatemala",
             date="2026-10-02",
             time="13:00",
@@ -310,7 +310,7 @@ def busy() -> list[ReportRow]:
         _row(
             RowStatus.NOW_IN_EOIR,
             name="Lucia Ramirez",
-            a_number="214365879",
+            a_number="999000013",
             nationality="El Salvador",
             notes="Affirmative.",
             date="2026-11-17",
@@ -321,14 +321,14 @@ def busy() -> list[ReportRow]:
         _row(
             RowStatus.LOOKUP_ERROR,
             name="Diego Morales",
-            a_number="789012345",
+            a_number="999000014",
             nationality="Honduras",
             status=LookupStatus.NOT_FOUND,
         ),
         _row(
             RowStatus.LOOKUP_ERROR,
             name="Nadia Haddad",
-            a_number="455201338",
+            a_number="999000015",
             nationality="Syria",
             status=LookupStatus.UNAVAILABLE,
         ),
@@ -343,14 +343,14 @@ def busy() -> list[ReportRow]:
         _row(
             RowStatus.LOOKUP_ERROR,
             name="Elena Vasquez",
-            a_number="902155370",
+            a_number="999000016",
             nationality="Colombia",
             status=LookupStatus.ERROR,
         ),
         # --- unchanged, but upcoming ---
         _row(
             name="Fatima Al-Rashid",
-            a_number="678901234",
+            a_number="999000017",
             nationality="Syria",
             date="2026-05-26",
             time="09:00",
@@ -360,14 +360,14 @@ def busy() -> list[ReportRow]:
         ),
         _row(
             name="Luis Ramirez",
-            a_number="567890123",
+            a_number="999000018",
             nationality="Guatemala",
             date="2026-05-29",
             time="08:30",
         ),
         _row(
             name="Grace Mbeki",
-            a_number="290663014",
+            a_number="999000019",
             nationality="Cameroon",
             date="2026-06-01",
             time="13:00",
@@ -378,7 +378,7 @@ def busy() -> list[ReportRow]:
         ),
         _row(
             name="Tenzin Dorjee",
-            a_number="104559882",
+            a_number="999000020",
             nationality="China",
             date="2026-06-04",
             time="08:30",
@@ -386,7 +386,7 @@ def busy() -> list[ReportRow]:
         ),
         _row(
             name="Carlos Pineda",
-            a_number="733820556",
+            a_number="999000021",
             nationality="Honduras",
             date="2026-06-09",
             time="09:00",
@@ -396,7 +396,7 @@ def busy() -> list[ReportRow]:
         ),
         _row(
             name="Yusuf Demir",
-            a_number="918337006",
+            a_number="999000022",
             nationality="Turkey",
             date="2026-06-11",
             time="13:00",
@@ -406,14 +406,14 @@ def busy() -> list[ReportRow]:
         ),
         _row(
             name="Ana Sofía Reyes",
-            a_number="442901773",
+            a_number="999000023",
             nationality="Nicaragua",
             date="2026-06-15",
             time="08:30",
         ),
         _row(
             name="Oksana Kovalenko",
-            a_number="855120449",
+            a_number="999000024",
             nationality="Ukraine",
             date="2026-06-22",
             time="09:00",
@@ -424,7 +424,7 @@ def busy() -> list[ReportRow]:
         # far out — tracked, but outside the 30-day window
         _row(
             name="Mohamed Farah",
-            a_number="611448902",
+            a_number="999000025",
             nationality="Somalia",
             date="2027-03-08",
             time="08:30",
@@ -438,7 +438,7 @@ def quiet() -> list[ReportRow]:
     return [
         _row(
             name="Fatima Al-Rashid",
-            a_number="678901234",
+            a_number="999000017",
             nationality="Syria",
             date="2026-05-26",
             time="09:00",
@@ -448,14 +448,14 @@ def quiet() -> list[ReportRow]:
         ),
         _row(
             name="Luis Ramirez",
-            a_number="567890123",
+            a_number="999000018",
             nationality="Guatemala",
             date="2026-05-29",
             time="08:30",
         ),
         _row(
             name="Tenzin Dorjee",
-            a_number="104559882",
+            a_number="999000020",
             nationality="China",
             date="2026-06-04",
             time="08:30",
@@ -463,7 +463,7 @@ def quiet() -> list[ReportRow]:
         ),
         _row(
             name="Mohamed Farah",
-            a_number="611448902",
+            a_number="999000025",
             nationality="Somalia",
             date="2027-03-08",
             time="08:30",
@@ -477,7 +477,7 @@ def distant() -> list[ReportRow]:
     return [
         _row(
             name="Fatima Al-Rashid",
-            a_number="678901234",
+            a_number="999000017",
             nationality="Syria",
             date="2026-09-14",
             time="09:00",
@@ -488,7 +488,7 @@ def distant() -> list[ReportRow]:
         _row(
             ChangeKind.MOVED_LATER,
             name="Luis Ramirez",
-            a_number="567890123",
+            a_number="999000018",
             nationality="Guatemala",
             date="2027-03-08",
             time="08:30",
@@ -504,14 +504,14 @@ def errors() -> list[ReportRow]:
         _row(
             RowStatus.LOOKUP_ERROR,
             name="Diego Morales",
-            a_number="789012345",
+            a_number="999000014",
             nationality="Honduras",
             status=LookupStatus.NOT_FOUND,
         ),
         _row(
             RowStatus.LOOKUP_ERROR,
             name="Nadia Haddad",
-            a_number="455201338",
+            a_number="999000015",
             nationality="Syria",
             status=LookupStatus.UNAVAILABLE,
         ),
@@ -525,7 +525,7 @@ def errors() -> list[ReportRow]:
         _row(
             RowStatus.LOOKUP_ERROR,
             name="Elena Vasquez",
-            a_number="902155370",
+            a_number="999000016",
             nationality="Colombia",
             status=LookupStatus.ERROR,
         ),
@@ -538,7 +538,7 @@ def decided() -> list[ReportRow]:
         _row(
             ChangeKind.CASE_DECIDED,
             name="Juan Reyes",
-            a_number="243012264",
+            a_number="999000004",
             date="",
             time="",
             judge=None,
@@ -555,7 +555,7 @@ def decided() -> list[ReportRow]:
         _row(
             ChangeKind.CASE_DECIDED,
             name="Fatima Barre",
-            a_number="918227540",
+            a_number="999000005",
             nationality="Somalia",
             date="",
             time="",
@@ -570,7 +570,7 @@ def decided() -> list[ReportRow]:
         _row(
             ChangeKind.CASE_DECIDED,
             name="Andres Pineda",
-            a_number="604889113",
+            a_number="999000026",
             nationality="Guatemala",
             date="",
             time="",
@@ -592,7 +592,7 @@ def appeals() -> list[ReportRow]:
     return [
         _row(
             name="Kwame Mensah",
-            a_number="381206774",
+            a_number="999000027",
             nationality="Ghana",
             date="",
             time="",
@@ -602,7 +602,7 @@ def appeals() -> list[ReportRow]:
         ),
         _row(
             name="Juan Reyes",
-            a_number="243012264",
+            a_number="999000004",
             date="",
             time="",
             decision_outcome="removal_ordered",
@@ -611,7 +611,7 @@ def appeals() -> list[ReportRow]:
         ),
         _row(
             name="Lucia Fernandez",
-            a_number="720418335",
+            a_number="999000028",
             nationality="Ecuador",
             date="",
             time="",
@@ -622,7 +622,7 @@ def appeals() -> list[ReportRow]:
         # filed: off the list
         _row(
             name="Fatima Barre",
-            a_number="918227540",
+            a_number="999000005",
             nationality="Somalia",
             date="",
             time="",
@@ -634,7 +634,7 @@ def appeals() -> list[ReportRow]:
         # brief deadline, set today
         _row(
             name="Amina Diallo",
-            a_number="604519872",
+            a_number="999000029",
             nationality="Guinea",
             date="",
             time="",
@@ -645,7 +645,7 @@ def appeals() -> list[ReportRow]:
         # brief deadline, extended
         _row(
             name="Carlos Mejia",
-            a_number="455120938",
+            a_number="999000030",
             nationality="Honduras",
             date="",
             time="",
@@ -656,7 +656,7 @@ def appeals() -> list[ReportRow]:
         # brief filed: off the list
         _row(
             name="Ngoc Tran",
-            a_number="312645907",
+            a_number="999000031",
             nationality="Vietnam",
             date="",
             time="",
@@ -667,9 +667,74 @@ def appeals() -> list[ReportRow]:
         ),
         _row(
             name="Luis Ramirez",
-            a_number="567890123",
+            a_number="999000018",
             nationality="Guatemala",
             date="2026-06-29",
+            time="08:30",
+        ),
+    ]
+
+
+def readme() -> list[ReportRow]:
+    """A few changes, a decision and an upcoming hearing, for the README screenshot."""
+    return [
+        _row(
+            ChangeKind.MOVED_EARLIER,
+            name="Maria Gonzalez",
+            a_number="999000001",
+            date="2026-06-02",
+            time="08:30",
+            prior_date="2026-11-14",
+            prior_time="09:00",
+        ),
+        _row(
+            ChangeKind.MOVED_LATER,
+            name="Jean-Baptiste Toussaint",
+            a_number="999000006",
+            nationality="Haiti",
+            date="2027-01-20",
+            time="08:30",
+            prior_date="2026-08-01",
+            prior_time="08:30",
+        ),
+        _row(
+            ChangeKind.DETAILS_CHANGED,
+            name="Wei Chen",
+            a_number="999000007",
+            nationality="China",
+            date="2026-09-15",
+            time="08:30",
+            judge="Smith, Patricia",
+            medium="internet",
+            prior_date="2026-09-15",
+            prior_time="08:30",
+            details={
+                "judge": ("Roe, Alex", "Smith, Patricia"),
+                "medium": ("in_person", "internet"),
+            },
+        ),
+        _row(
+            ChangeKind.CASE_DECIDED,
+            name="Juan Reyes",
+            a_number="999000004",
+            date="",
+            time="",
+            judge=None,
+            location=None,
+            hearing_type="master",
+            medium=None,
+            prior_date="2026-05-22",
+            prior_time="08:30",
+            prior_type="Master",
+            decision_outcome="removal_ordered",
+            decision_date="2026-05-19",
+            appeal_due="2026-06-18",
+        ),
+        _row(
+            name="Luis Ramirez",
+            a_number="999000018",
+            nationality="Guatemala",
+            date="2026-05-29",
             time="08:30",
         ),
     ]
@@ -682,6 +747,7 @@ SCENARIOS = {
     "decided": decided,
     "appeals": appeals,
     "errors": errors,
+    "readme": readme,
 }
 
 
