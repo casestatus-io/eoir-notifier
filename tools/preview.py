@@ -1,5 +1,8 @@
 """Render the report email against fake data and open it in a browser.
 
+Writes an inbox list and, per scenario, the email inside a message view
+with desktop and phone widths.
+
 uv run python tools/preview.py [scenario] [--no-open]
 """
 
@@ -28,6 +31,10 @@ NOW = dt.datetime(2026, 5, 23, 6, 4, tzinfo=dt.UTC)
 TITLE = "EOIR Case Tracking (demo)"
 SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1FaKeSpReAdSh3etK3y/edit"
 SUPPORT_URL = "https://example.com/support"
+# What a mail client shows around the message.
+SENDER_NAME = "EOIR Notifier"
+SENDER_ADDRESS = "notifier@example.com"
+RECIPIENT = "you@example.com"
 
 
 def make_report_row(
@@ -691,30 +698,143 @@ def build(name: str) -> Report:
     )
 
 
-def _index(reports: dict[str, Report]) -> str:
-    items = "".join(
-        f'<li><a href="{name}.html">{name}</a>'
-        f"<span>{html.escape(report.subject)}</span></li>"
-        for name, report in reports.items()
-    )
+PAGE_CSS = """
+body {
+  background: #f1f3f4;
+  color: #202124;
+  font: 14px/1.4 system-ui, sans-serif;
+  margin: 0;
+}
+a { color: inherit; }
+
+.inbox {
+  background: #fff;
+  margin: 2rem auto;
+  max-width: 64rem;
+
+  & h1 { font-size: 1rem; margin: 0; padding: 1rem; }
+  & ul { list-style: none; margin: 0; padding: 0; }
+}
+.inbox-row {
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+
+  &:hover { background: #f6f8fa; }
+}
+.inbox-sender { flex: none; font-weight: 700; width: 10rem; }
+.inbox-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-subject { font-weight: 700; margin-right: 0.5rem; }
+.inbox-preheader, .inbox-time { color: #5f6368; }
+.inbox-time { flex: none; }
+
+.message-page { display: flex; flex-direction: column; height: 100vh; }
+.toolbar {
+  align-items: center;
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.75rem 1rem;
+
+  & fieldset { border: 0; display: flex; gap: 1rem; margin: 0; padding: 0; }
+  & small { color: #5f6368; }
+}
+.message {
+  background: #fff;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0 auto;
+  max-width: 100%;
+  min-height: 0;
+  width: 50rem;
+
+  & iframe { border: 0; flex: 1; width: 100%; }
+}
+.message-page:has([value="phone"]:checked) .message { width: 375px; }
+.message-head {
+  border-bottom: 1px solid #e0e0e0;
+  padding: 1rem;
+
+  & h1 { font-size: 1.25rem; font-weight: 400; margin: 0 0 0.75rem; }
+  & dl { display: grid; gap: 0 0.75rem; grid-template-columns: auto 1fr; margin: 0; }
+  & dt { color: #5f6368; }
+  & dd { margin: 0; overflow-wrap: anywhere; }
+}
+"""
+
+
+def _page(title: str, body: str) -> str:
     return f"""<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Email previews (sample data)</title>
-<style>
-  body {{ font: 16px/1.6 system-ui, sans-serif; margin: 3rem auto; max-width: 40rem; }}
-  h1 {{ font-size: 1.4rem; }}
-  ul {{ list-style: none; padding: 0; }}
-  li {{ border-top: 1px solid #e2e2e2; padding: 1rem 0; }}
-  a {{ font-weight: 700; }}
-  span {{ display: block; color: #6a6a6a; }}
-</style>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<style>{PAGE_CSS}</style>
 </head>
-<body>
-  <h1>Email previews</h1>
-  <ul>{items}</ul>
-</body>
+{body}
 </html>
 """
+
+
+def _index(reports: dict[str, Report]) -> str:
+    """The message list: sender, subject and preheader on one truncated line."""
+    rows = "".join(
+        f'<li><a class="inbox-row" href="{name}.view.html" title="{name}">'
+        f'<span class="inbox-sender">{SENDER_NAME}</span>'
+        f'<span class="inbox-summary">'
+        f'<span class="inbox-subject">{html.escape(report.subject)}</span>'
+        f'<span class="inbox-preheader">{html.escape(report.preheader)}</span>'
+        f"</span>"
+        f'<span class="inbox-time">{NOW:%b %-d}</span>'
+        f"</a></li>"
+        for name, report in reports.items()
+    )
+    return _page(
+        "Email previews (sample data)",
+        f"""<body>
+<main class="inbox">
+  <h1>Inbox</h1>
+  <ul>{rows}</ul>
+</main>
+</body>""",
+    )
+
+
+def _view(name: str, report: Report) -> str:
+    """One message as a client opens it: headers above the email in a frame."""
+    return _page(
+        f"{name}: {report.subject}",
+        f"""<body class="message-page">
+<nav class="toolbar">
+  <a href="index.html">Inbox</a>
+  <fieldset>
+    <label><input type="radio" name="width" value="desktop" checked> Desktop</label>
+    <label><input type="radio" name="width" value="phone"> Phone</label>
+  </fieldset>
+  <small>{name}</small>
+</nav>
+<article class="message">
+  <header class="message-head">
+    <h1>{html.escape(report.subject)}</h1>
+    <dl>
+      <dt>From</dt><dd>{SENDER_NAME} &lt;{SENDER_ADDRESS}&gt;</dd>
+      <dt>To</dt><dd>{RECIPIENT}</dd>
+      <dt>Date</dt><dd>{NOW:%a, %b %-d, %Y, %-I:%M %p}</dd>
+    </dl>
+  </header>
+  <iframe src="{name}.html" title="{html.escape(report.subject)}"></iframe>
+</article>
+</body>""",
+    )
 
 
 def main() -> None:
@@ -739,10 +859,11 @@ def main() -> None:
         report = build(name)
         reports[name] = report
         (OUT / f"{name}.html").write_text(render_html(report), encoding="utf-8")
+        (OUT / f"{name}.view.html").write_text(_view(name, report), encoding="utf-8")
         print(f"{name:10} {report.subject}")
 
     if args.scenario:
-        target = OUT / f"{args.scenario}.html"
+        target = OUT / f"{args.scenario}.view.html"
     else:
         target = OUT / "index.html"
         target.write_text(_index(reports), encoding="utf-8")
