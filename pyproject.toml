@@ -14,7 +14,7 @@ dependencies = [
   "litestar-vite>=0.34.0",
   "msgspec>=0.22.0",
   "sentry-sdk>=3.0.1",
-  "sqlspec[aiosqlite,msgspec]==0.74.2",
+  "sqlspec[aiosqlite,msgspec]==0.74.3",
   "structlog>=26.1.0",
   "tzdata>=2026.6",
   "uvicorn>=0.55.0",
