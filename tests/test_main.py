@@ -197,7 +197,7 @@ class TestRun:
     ):
         await go(
             make_sheets([TRACKED_ROW]),
-            eoir_api(case_response, status_code=404),
+            eoir_api(case_response, status_code=404, error_code="case_not_found"),
         )
 
         data = mail.messages[0]["data"]
@@ -293,7 +293,7 @@ class TestRun:
 
         _, (sheet_run,) = await go(
             make_sheets([affirmative_row]),
-            eoir_api(case_response, status_code=404),
+            eoir_api(case_response, status_code=404, error_code="case_not_found"),
         )
 
         assert mail.messages == []
@@ -304,7 +304,7 @@ class TestRun:
     ):
         _, (sheet_run,) = await go(
             make_sheets([TRACKED_ROW]),
-            eoir_api(case_response, status_code=404),
+            eoir_api(case_response, status_code=404, error_code="case_not_found"),
         )
 
         assert (sheet_run.status, sheet_run.n_errors, sheet_run.cases_done) == (

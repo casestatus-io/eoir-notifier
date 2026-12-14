@@ -56,6 +56,14 @@ _FINAL_STATUSES: dict[type[APIError], LookupStatus] = {
 FINAL_ERRORS = frozenset(_FINAL_STATUSES.values())
 
 
+def _final_status(error: APIError) -> LookupStatus | None:
+    """Map an error to its final status, matching subclasses such as NationalityMismatchError."""
+    return next(
+        (status for cls, status in _FINAL_STATUSES.items() if isinstance(error, cls)),
+        None,
+    )
+
+
 @dataclass(frozen=True)
 class CaseResult:
     status: LookupStatus
@@ -153,7 +161,7 @@ async def lookup(
                 status_code=error.status_code,
                 request_id=error.request_id,
             )
-            if status := _FINAL_STATUSES.get(type(error)):
+            if status := _final_status(error):
                 return CaseResult(status=status)
             break
         else:

@@ -36,17 +36,20 @@ class TestLookup:
         assert result.case.name == "DOE, JANE"
 
     @pytest.mark.parametrize(
-        ("status_code", "expected"),
+        ("status_code", "code", "expected"),
         [
-            (404, LookupStatus.NOT_FOUND),
-            (422, LookupStatus.UNAVAILABLE),
-            (400, LookupStatus.INVALID),
-            (401, LookupStatus.ERROR),
+            (404, "case_not_found", LookupStatus.NOT_FOUND),
+            (404, "nationality_mismatch", LookupStatus.NOT_FOUND),
+            (404, None, LookupStatus.ERROR),
+            (422, None, LookupStatus.UNAVAILABLE),
+            (400, None, LookupStatus.INVALID),
+            (401, None, LookupStatus.ERROR),
         ],
     )
-    async def test_error_mapping(self, status_code, expected):
+    async def test_error_mapping(self, status_code, code, expected):
+        body = {"detail": "nope"} | ({"code": code} if code else {})
         client = make_eoir_client(
-            lambda request: httpx2.Response(status_code, json={"detail": "nope"})
+            lambda request: httpx2.Response(status_code, json=body)
         )
         assert (await eoir.lookup(client, "999999999", "VE")).status == expected
 

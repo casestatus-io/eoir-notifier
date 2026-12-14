@@ -227,8 +227,16 @@ class FakeMail:
         return httpx2.Response(200, json={"id": "fake"})
 
 
-def eoir_api(case_response=dict, *, status_code=200, headers=None, on_lookup=None):
+def eoir_api(
+    case_response=dict,
+    *,
+    status_code=200,
+    error_code=None,
+    headers=None,
+    on_lookup=None,
+):
     """Return an eoir-api handler; `on_lookup` gets each request body and may be async."""
+    error_body = {"detail": "nope"} | ({"code": error_code} if error_code else {})
 
     async def handler(request: httpx2.Request) -> httpx2.Response:
         if on_lookup and inspect.isawaitable(
@@ -237,7 +245,7 @@ def eoir_api(case_response=dict, *, status_code=200, headers=None, on_lookup=Non
             await result
         return httpx2.Response(
             status_code,
-            json=case_response() if status_code == 200 else {"detail": "nope"},
+            json=case_response() if status_code == 200 else error_body,
             headers=headers,
         )
 
