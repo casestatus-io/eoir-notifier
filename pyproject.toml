@@ -10,7 +10,7 @@ dependencies = [
   "google-auth>=2.63.1",
   "httpx2>=2.16.2",
   "litestar>=2.25.0",
-  "litestar-queues[sqlspec]==0.15.1",
+  "litestar-queues[sqlspec]==0.16.0",
   "litestar-vite>=0.34.0",
   "msgspec>=0.22.0",
   "sentry-sdk>=3.0.1",

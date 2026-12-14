@@ -275,7 +275,7 @@ requires-dist = [
     { name = "google-auth", specifier = ">=2.63.1" },
     { name = "httpx2", specifier = ">=2.16.2" },
     { name = "litestar", specifier = ">=2.25.0" },
-    { name = "litestar-queues", extras = ["sqlspec"], specifier = "==0.15.1" },
+    { name = "litestar-queues", extras = ["sqlspec"], specifier = "==0.16.0" },
     { name = "litestar-vite", specifier = ">=0.34.0" },
     { name = "msgspec", specifier = ">=0.22.0" },
     { name = "sentry-sdk", specifier = ">=3.0.1" },
@@ -466,15 +466,15 @@ wheels = [
 
 [[package]]
 name = "litestar-queues"
-version = "0.15.1"
+version = "0.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "litestar" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ad/01/9b376151bc56cbb7435b0d2273d9ca24086429c7c18ffaddf94f43db9cb7/litestar_queues-0.15.1.tar.gz", hash = "sha256:86977c574f9bbbc80bf980d0bada818197fafdd8de02abe4bd889f19688f1349", size = 1334042, upload-time = "2026-11-28T23:30:11.597Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9b/81/43cb63465fe2c44f2b230a89c078c83e3f4387c0e23794195fc0f22fd5b2/litestar_queues-0.16.0.tar.gz", hash = "sha256:87d92a9332eef41eb07176a3b96d46284a35ee80a64a854c256ef768df4828fd", size = 1343047, upload-time = "2026-12-06T22:47:18.913Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bd/f4/7ee62ae4bfc4e1656f0c79445aef2f2a700daad0b4a547882cb7c443340d/litestar_queues-0.15.1-py3-none-any.whl", hash = "sha256:1996cc62034611c8b81226fced1a0134b5b27a71693afb25f6d4d3d905ba9a70", size = 436029, upload-time = "2026-11-28T23:30:10.134Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/72/0da59489a6a846390d1c647671e88d6e607f6c2218dd7a281e6780ca9ff7/litestar_queues-0.16.0-py3-none-any.whl", hash = "sha256:e46875393340ceebe2fa27684014a8fc4c160de80bb871158ad89b4e3b82ec16", size = 440435, upload-time = "2026-12-06T22:47:17.003Z" },
 ]
 
 [package.optional-dependencies]
