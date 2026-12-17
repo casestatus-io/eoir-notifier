@@ -38,12 +38,11 @@ it("opens Silent run on a disabled sheet with that sheet and Silent preselected"
   expect(form.getByLabelText("Sheets")).toHaveValue("key-b");
   expect(form.getByRole("radio", { name: /Silent/ })).toBeChecked();
 
-  await userEvent.click(form.getByRole("checkbox", { name: "Bypass the EOIR API cache" }));
   await userEvent.click(form.getByRole("button", { name: "Start run" }));
 
   await waitFor(() => expect(onStarted).toHaveBeenCalled());
   const post = seen.find((r) => r.method === "POST");
-  expect(JSON.parse(post?.body ?? "")).toEqual({ spreadsheet_id: "key-b", mode: "silent", refresh: true });
+  expect(JSON.parse(post?.body ?? "")).toEqual({ spreadsheet_id: "key-b", mode: "silent" });
 });
 
 it("offers Silent run for an uncounted sheet", async () => {
@@ -64,7 +63,7 @@ it("opens Run… on an enabled sheet in Normal mode", async () => {
   await userEvent.click(form.getByRole("button", { name: "Start run" }));
   await waitFor(() => expect(seen.some((r) => r.method === "POST")).toBe(true));
   const post = seen.find((r) => r.method === "POST");
-  expect(JSON.parse(post?.body ?? "")).toEqual({ spreadsheet_id: "key-a", mode: "normal", refresh: false });
+  expect(JSON.parse(post?.body ?? "")).toEqual({ spreadsheet_id: "key-a", mode: "normal" });
 });
 
 it("disables starting a run while one is active", async () => {

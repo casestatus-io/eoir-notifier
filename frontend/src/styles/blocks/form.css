@@ -61,20 +61,6 @@
   font-size: var(--text-md);
 }
 
-.checkbox {
-  display: flex;
-  gap: var(--space-xs-s);
-  align-items: center;
-  min-height: 24px;
-
-  & input {
-    inline-size: 16px;
-    block-size: 16px;
-    margin: 0;
-    accent-color: var(--color-accent);
-  }
-}
-
 .form-error {
   color: var(--color-danger);
 }

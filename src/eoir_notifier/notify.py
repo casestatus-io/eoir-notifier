@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
@@ -18,7 +18,7 @@ import structlog
 
 from eoir_notifier import diff, eoir, quota, report, sheet
 from eoir_notifier.config import short_id
-from eoir_notifier.eoir import CaseResult, LookupStats, LookupStatus
+from eoir_notifier.eoir import CaseResult, LookupStats, LookupStatus, RunCache
 from eoir_notifier.mail import is_auth_error, send_email
 from eoir_notifier.report import ReportRow
 from eoir_notifier.runs import RunStatus, SheetRun, SheetStatus
@@ -54,6 +54,7 @@ class Services:
     eoir: eoir_api_client.AsyncClient
     # for Mailgun
     http: httpx2.AsyncClient
+    run_cache: RunCache = field(default_factory=RunCache)
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,6 @@ class RunContext:
     run_id: int
     services: Services
     mode: Mode
-    refresh: bool
 
 
 async def execute_run(
@@ -73,27 +73,33 @@ async def execute_run(
     store = services.store
     with structlog.contextvars.bound_contextvars(run_id=run_id):
         run = await store.start_run(run_id)
-        ctx = RunContext(run_id, services, mode=run.mode, refresh=run.refresh)
-        sheet_runs = await store.sheet_runs(run_id)
-        logger.info(
-            "run started",
-            mode=str(run.mode),
-            refresh=run.refresh,
-            n_sheets=len(sheet_runs),
-        )
-        cancelled = run.cancel_requested
-        if not cancelled:
-            await _check_quotas(ctx, sheet_runs)
-            cancelled = await _process_sheets(ctx, process)
-        if cancelled:
-            await store.cancel_run(run_id)
-            return RunStatus.CANCELLED
-        failed = any(
-            s.status is SheetStatus.FAILED for s in await store.sheet_runs(run_id)
-        )
-        status = RunStatus.FAILED if failed else RunStatus.COMPLETED
-        await store.finish_run(run_id, status)
-        return status
+        ctx = RunContext(run_id, services, mode=run.mode)
+        services.run_cache.start(run_id)
+        failed = False
+        try:
+            sheet_runs = await store.sheet_runs(run_id)
+            logger.info(
+                "run started",
+                mode=str(run.mode),
+                n_sheets=len(sheet_runs),
+            )
+            cancelled = run.cancel_requested
+            if not cancelled:
+                await _check_quotas(ctx, sheet_runs)
+                cancelled = await _process_sheets(ctx, process)
+            failed = any(
+                s.status is SheetStatus.FAILED for s in await store.sheet_runs(run_id)
+            )
+            if cancelled:
+                await store.cancel_run(run_id)
+                return RunStatus.CANCELLED
+            status = RunStatus.FAILED if failed else RunStatus.COMPLETED
+            await store.finish_run(run_id, status)
+            return status
+        finally:
+            # only failed sheets can be retried; otherwise nothing reuses the lookups
+            if not failed:
+                services.run_cache.clear()
 
 
 async def _check_quotas(ctx: RunContext, sheet_runs: list[SheetRun]) -> None:
@@ -265,7 +271,7 @@ async def _look_up(
                         a_number,
                         row.nationality,
                         stats=stats,
-                        refresh=ctx.refresh,
+                        cache=ctx.services.run_cache,
                     )
                 except Exception:
                     logger.exception("lookup crashed")

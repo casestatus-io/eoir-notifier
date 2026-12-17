@@ -63,7 +63,6 @@ export type RunDetail = {
     n_failed: number;
     n_sheets: number;
     n_skipped: number;
-    refresh: boolean;
     schedule_name: string | null;
     seconds_left: number | null;
     sheets: Array<SheetRunView>;
@@ -125,7 +124,6 @@ export type RunSummary = {
     n_failed: number;
     n_sheets: number;
     n_skipped: number;
-    refresh: boolean;
     schedule_name: string | null;
     seconds_left: number | null;
     started_at: string | null;
@@ -240,7 +238,6 @@ export type SheetsPage = {
  */
 export type StartRun = {
     mode?: Mode;
-    refresh?: boolean;
     spreadsheet_id?: string | null;
 };
 

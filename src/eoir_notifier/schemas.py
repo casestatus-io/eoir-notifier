@@ -94,7 +94,6 @@ class RunSummary(_Base):
     # schedule entry name for scheduled runs
     schedule_name: str | None
     mode: Mode
-    refresh: bool
     # shown as "Cancelling" until the worker stops
     cancel_requested: bool
     # exception class of a failure outside any sheet, or "TaskDied"
@@ -160,8 +159,6 @@ class StartRun(_Base):
     # None: every enabled sheet. A disabled sheet can be run by ID.
     spreadsheet_id: str | None = None
     mode: Mode = Mode.NORMAL
-    # bypass the EOIR API cache
-    refresh: bool = False
 
 
 class ScheduleEntryView(_Base):

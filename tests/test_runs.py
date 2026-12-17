@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import datetime as dt
 
@@ -9,6 +10,7 @@ import structlog
 import time_machine
 
 from eoir_notifier.config import Mode, parse_config, scheduled_sheets
+from eoir_notifier.eoir import MAX_REUSE_AGE
 from eoir_notifier.notify import Services, execute_run, process_sheet
 from eoir_notifier.runs import RunStatus, SheetStatus, Trigger
 from tests.conftest import open_store
@@ -73,7 +75,6 @@ async def start(store, config, *, mode=Mode.NORMAL, task_id="task-1"):
     return await store.create_run(
         trigger=Trigger.SCHEDULE,
         mode=mode,
-        refresh=False,
         sheets=scheduled_sheets(config),
         task_id=task_id,
     )
@@ -202,7 +203,8 @@ class TestResume:
         )
 
         assert mail.sent == ALL_RECIPIENTS
-        assert len(looked_up) == 3  # lookups repeat for the writeback
+        # lookups repeat for the writeback; sheet-b's case is on sheet-a too
+        assert len(looked_up) == 2
         assert sheets.written("sheet-a")
         assert (await statuses(store, run_id))["sheet-a"] is SheetStatus.DONE
 
@@ -440,7 +442,8 @@ class TestRun:
         per_case = [
             e for e in logs if e["event"] in {"case looked up", "lookup complete"}
         ]
-        assert len(per_case) == 6
+        # sheet-b's case comes from the run cache: no "lookup complete"
+        assert len(per_case) == 5
         assert all(
             e["run_id"] == run_id and e["sheet"].startswith("...") and "row_number" in e
             for e in per_case
@@ -450,6 +453,116 @@ class TestRun:
         assert "999" not in emitted
         assert "@example.com" not in emitted
         assert "Jane Doe" not in emitted
+
+
+class TestRunCache:
+    @pytest.fixture
+    def looked_up(self):
+        return []
+
+    @pytest.fixture
+    def services(self, http, settings, case_response, looked_up):
+        def build(store, config, sheets):
+            client = make_eoir_client(
+                eoir_api(case_response, on_lookup=looked_up.append)
+            )
+            return Services(store, settings, config, sheets.client(), client, http)
+
+        return build
+
+    async def test_a_case_on_two_sheets_is_looked_up_once(
+        self, reopen, services, looked_up, mail
+    ):
+        config = make_config()
+        store = await reopen()
+        run_id = await start(store, config)
+
+        with structlog.testing.capture_logs() as logs:
+            status = await execute_run(
+                run_id, services(store, config, default_sheets()), process_sheet
+            )
+
+        assert status is RunStatus.COMPLETED
+        assert sorted(body["a_number"] for body in looked_up) == [
+            "888888888",
+            "999999999",
+        ]
+        processed = [e for e in logs if e["event"] == "spreadsheet processed"]
+        assert [(e["n_lookups"], e["n_cached"]) for e in processed] == [
+            (2, 0),
+            (1, 1),
+        ]
+        assert mail.sent == ALL_RECIPIENTS
+
+    async def test_retrying_a_run_reuses_its_lookups(
+        self, reopen, services, looked_up, mail
+    ):
+        config = make_config()
+        store = await reopen()
+        run_id = await start(store, config)
+        shared = services(store, config, default_sheets())
+        mail.fail["a1@example.com"] = httpx2.ConnectError("down")
+
+        assert await execute_run(run_id, shared, process_sheet) is RunStatus.FAILED
+        assert len(looked_up) == 2
+
+        await store.retry_sheets(run_id, ["sheet-a"])
+        status = await execute_run(run_id, shared, process_sheet)
+
+        assert status is RunStatus.COMPLETED
+        assert len(looked_up) == 2
+        assert mail.sent == ["a2@example.com", "b@example.com", "a1@example.com"]
+        assert not shared.run_cache.results
+
+    async def test_a_late_retry_looks_cases_up_again(
+        self, reopen, services, looked_up, mail
+    ):
+        config = make_config()
+        store = await reopen()
+        run_id = await start(store, config)
+        shared = services(store, config, default_sheets())
+        mail.fail["a1@example.com"] = httpx2.ConnectError("down")
+        assert await execute_run(run_id, shared, process_sheet) is RunStatus.FAILED
+        await store.retry_sheets(run_id, ["sheet-a"])
+
+        later = dt.datetime.now(dt.UTC) + MAX_REUSE_AGE + dt.timedelta(minutes=1)
+        with time_machine.travel(later, tick=False):
+            await execute_run(run_id, shared, process_sheet)
+
+        assert len(looked_up) == 4
+
+    async def test_results_are_dropped_when_a_run_is_interrupted(
+        self, reopen, services, looked_up
+    ):
+        config = make_config()
+        store = await reopen()
+        run_id = await start(store, config)
+        shared = services(store, config, default_sheets())
+
+        async def interrupt_after_sheet(ctx, sheet_run):
+            await process_sheet(ctx, sheet_run)
+            raise asyncio.CancelledError
+
+        with pytest.raises(asyncio.CancelledError):
+            await execute_run(run_id, shared, interrupt_after_sheet)
+
+        assert looked_up
+        assert not shared.run_cache.results
+
+    async def test_a_new_run_drops_a_failed_runs_results(
+        self, reopen, services, looked_up, mail
+    ):
+        config = make_config()
+        store = await reopen()
+        shared = services(store, config, default_sheets())
+        first = await start(store, config, task_id="one")
+        mail.fail["a1@example.com"] = httpx2.ConnectError("down")
+        assert await execute_run(first, shared, process_sheet) is RunStatus.FAILED
+
+        second = await start(store, config, task_id="two")
+        await execute_run(second, shared, process_sheet)
+
+        assert len(looked_up) == 4
 
 
 class TestQuota:

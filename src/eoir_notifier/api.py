@@ -123,7 +123,7 @@ class RunsController(Controller):
     ) -> RunDetail:
         """Queue a manual run of one sheet or every enabled sheet."""
         run_id = await ctx.runner.start(
-            spreadsheet_id=data.spreadsheet_id, mode=data.mode, refresh=data.refresh
+            spreadsheet_id=data.spreadsheet_id, mode=data.mode
         )
         return await _run_detail(ctx, run_id)
 

@@ -233,15 +233,15 @@ wheels = [
 
 [[package]]
 name = "eoir-api-client"
-version = "1.3.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "acis-core" },
     { name = "httpx2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/14/0a/5c75312b73fbec9b976f65b06171665093cccf8558808275a55867d2bb7e/eoir_api_client-1.3.0.tar.gz", hash = "sha256:442a3f5a385801c99d6d6bda3f49ebcc4bbb3e7a7c54fe0619b737175848ceb5", size = 16334, upload-time = "2026-12-12T15:55:49.915Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/22/3cd620643d78c672c3cb5dfd16e4cfd19a3d09ff3b53122921868b0fdc7b/eoir_api_client-2.0.0.tar.gz", hash = "sha256:61083988ee202b23855eea7391b98d7622ee04651be04e0b1de3b6212c6f5893", size = 16320, upload-time = "2026-12-17T00:18:08.453Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/49/1e/abbebc1d08a0b40ef1e094665ba63cb1b655b53d52d2ce30dd2aac9f8fec/eoir_api_client-1.3.0-py3-none-any.whl", hash = "sha256:36d85a89fc08548f4a0c05e428591307a68be72ff35ce62dc5da08d6df016d2a", size = 18281, upload-time = "2026-12-12T15:55:48.69Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/71/00b7e6e0614a46ca28d6ec53a9144efd41a17a657c19a2ec79cc82b913eb/eoir_api_client-2.0.0-py3-none-any.whl", hash = "sha256:b0db256a3237c51606300378bfddd6e4144e58c64ebb05607bf65d6dfba21669", size = 18263, upload-time = "2026-12-17T00:18:07.459Z" },
 ]
 
 [[package]]
@@ -279,7 +279,7 @@ dev = [
 requires-dist = [
     { name = "acis-core", specifier = ">=1.7.0" },
     { name = "environs", specifier = ">=15.3.0" },
-    { name = "eoir-api-client", specifier = ">=1.2.0" },
+    { name = "eoir-api-client", specifier = ">=2.0.0" },
     { name = "google-auth", specifier = ">=2.63.1" },
     { name = "httpx2", specifier = ">=2.16.2" },
     { name = "litestar", specifier = ">=2.25.0" },

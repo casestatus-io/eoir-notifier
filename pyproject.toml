@@ -6,7 +6,7 @@ requires-python = ">=3.14"
 dependencies = [
   "acis-core>=1.7.0",
   "environs>=15.3.0",
-  "eoir-api-client>=1.2.0",
+  "eoir-api-client>=2.0.0",
   "google-auth>=2.63.1",
   "httpx2>=2.16.2",
   "litestar>=2.25.0",

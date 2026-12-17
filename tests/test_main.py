@@ -32,14 +32,12 @@ async def run(
     http,
     db_path,
     mode=Mode.NORMAL,
-    refresh=False,
 ):
     """Run every enabled sheet once; return the status and the sheet runs."""
     async with open_store(db_path) as store:
         run_id = await store.create_run(
             trigger=Trigger.MANUAL,
             mode=mode,
-            refresh=refresh,
             sheets=scheduled_sheets(config),
         )
         services = Services(
@@ -276,17 +274,6 @@ class TestRun:
             "888888888",
             "999999999",
         ]
-
-    async def test_refresh_bypasses_cache(self, go, case_response, mail):
-        requested = []
-
-        await go(
-            make_sheets([TRACKED_ROW]),
-            eoir_api(case_response, on_lookup=requested.append),
-            refresh=True,
-        )
-
-        assert [body["refresh"] for body in requested] == [True]
 
     async def test_affirmative_not_found_is_not_an_error(self, go, case_response, mail):
         affirmative_row = ["999-999-999", "Venezuela", "Jane Doe", "Affirmative"]

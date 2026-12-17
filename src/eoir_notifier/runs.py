@@ -58,7 +58,6 @@ class Run(_Base):
     id: int
     trigger: Trigger
     mode: Mode
-    refresh: bool
     created_at: dt.datetime
     task_id: str | None = None
     schedule_name: str | None = None
