@@ -111,7 +111,6 @@ class RunStore:
         *,
         trigger: Trigger,
         mode: Mode,
-        refresh: bool,
         sheets: Sequence[str],
         task_id: str | None = None,
         schedule_name: str | None = None,
@@ -119,13 +118,12 @@ class RunStore:
         """Create a run with its pending sheets; return the existing run for a known task id."""
         async with self._session() as db, db.transaction():
             run_id = await db.select_value_or_none(
-                "INSERT INTO run (task_id, trigger, schedule_name, mode, refresh, created_at)"
-                " VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (task_id) DO NOTHING RETURNING id",
+                "INSERT INTO run (task_id, trigger, schedule_name, mode, created_at)"
+                " VALUES (?, ?, ?, ?, ?) ON CONFLICT (task_id) DO NOTHING RETURNING id",
                 task_id,
                 str(trigger),
                 schedule_name,
                 str(mode),
-                int(refresh),
                 iso(dt.datetime.now(dt.UTC)),
             )
             if run_id is not None and sheets:

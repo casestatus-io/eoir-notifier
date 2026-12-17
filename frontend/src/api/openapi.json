@@ -197,9 +197,6 @@
           "n_skipped": {
             "type": "integer"
           },
-          "refresh": {
-            "type": "boolean"
-          },
           "schedule_name": {
             "oneOf": [
               {
@@ -263,7 +260,6 @@
           "n_failed",
           "n_sheets",
           "n_skipped",
-          "refresh",
           "schedule_name",
           "seconds_left",
           "sheets",
@@ -476,9 +472,6 @@
           "n_skipped": {
             "type": "integer"
           },
-          "refresh": {
-            "type": "boolean"
-          },
           "schedule_name": {
             "oneOf": [
               {
@@ -536,7 +529,6 @@
           "n_failed",
           "n_sheets",
           "n_skipped",
-          "refresh",
           "schedule_name",
           "seconds_left",
           "started_at",
@@ -963,10 +955,6 @@
         "properties": {
           "mode": {
             "$ref": "#/components/schemas/Mode"
-          },
-          "refresh": {
-            "default": false,
-            "type": "boolean"
           },
           "spreadsheet_id": {
             "oneOf": [

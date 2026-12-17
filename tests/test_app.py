@@ -192,11 +192,10 @@ class TestRuns:
         assert run["error_type"] is None
 
     def test_start_run_of_a_disabled_sheet_in_silent_mode(self, client, fake):
-        response = start(client, spreadsheet_id="sheet-c", mode="silent", refresh=True)
+        response = start(client, spreadsheet_id="sheet-c", mode="silent")
         run = wait_for_run(client, response.json()["id"])
         assert [s["spreadsheet_id"] for s in run["sheets"]] == ["sheet-c"]
         assert run["mode"] == "silent"
-        assert run["refresh"] is True
         assert fake.calls == [(run["id"], "sheet-c", "silent")]
 
     def test_unknown_sheet_is_not_found(self, client):
@@ -347,7 +346,6 @@ class TestRuns:
                     run_id = await store.create_run(
                         trigger=trigger,
                         mode=mode,
-                        refresh=False,
                         sheets=["sheet-a"],
                     )
                     await store.start_run(run_id)

@@ -9,7 +9,6 @@ export function makeRun(overrides: Partial<RunDetail> = {}): RunDetail {
     trigger: "schedule",
     schedule_name: "daily",
     mode: "normal",
-    refresh: false,
     cancel_requested: false,
     created_at: T0,
     started_at: T0,

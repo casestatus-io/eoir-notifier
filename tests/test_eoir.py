@@ -58,7 +58,7 @@ class TestLookup:
             retry_later(300),
             retry_later(12, status_code=429),
             upstream_error(),
-            httpx2.Response(200, json=case_response() | {"cached": True}),
+            httpx2.Response(200, json=case_response()),
         ]
         client = make_eoir_client(lambda request: responses.pop(0))
         stats = eoir.LookupStats()
@@ -67,7 +67,6 @@ class TestLookup:
 
         assert stats == eoir.LookupStats(
             n_lookups=1,
-            n_cached=1,
             n_captchas=1,
             n_queue_full=1,
             n_upstream=1,
@@ -188,6 +187,44 @@ class TestUnreachable:
 
         assert result.status == LookupStatus.ERROR
         assert sleeps == [1, 2]
+
+
+class TestRunCache:
+    async def test_a_nationality_name_and_its_code_share_an_entry(self, case_response):
+        responses = [httpx2.Response(200, json=case_response())]
+        client = make_eoir_client(lambda request: responses.pop(0))
+        cache = eoir.RunCache()
+
+        first = await eoir.lookup(client, "999999999", "Venezuela", cache=cache)
+        second = await eoir.lookup(client, "999999999", "ve", cache=cache)
+
+        assert first.ok
+        assert second == first
+
+    async def test_failures_are_not_cached(self, case_response):
+        responses = [
+            httpx2.Response(404, json={"detail": "nope", "code": "case_not_found"}),
+            httpx2.Response(200, json=case_response()),
+        ]
+        client = make_eoir_client(lambda request: responses.pop(0))
+        cache = eoir.RunCache()
+
+        failed = await eoir.lookup(client, "999999999", "VE", cache=cache)
+        retried = await eoir.lookup(client, "999999999", "VE", cache=cache)
+
+        assert not failed.ok
+        assert retried.ok
+
+    async def test_an_unknown_nationality_is_invalid(self):
+        client = make_eoir_client(
+            lambda request: httpx2.Response(400, json={"detail": "nope"})
+        )
+
+        result = await eoir.lookup(
+            client, "999999999", "Atlantis", cache=eoir.RunCache()
+        )
+
+        assert result.status == LookupStatus.INVALID
 
 
 def test_real_network_is_blocked():

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import time
 from asyncio import sleep
 from dataclasses import dataclass, field
@@ -9,7 +10,9 @@ from enum import StrEnum
 
 import eoir_api_client
 import structlog
+from acis_core import nationalities
 from acis_core.case import Case
+from acis_core.nationalities import UnknownNationalityError
 from eoir_api_client import (
     APIError,
     CaseNotFoundError,
@@ -32,6 +35,7 @@ MIN_RETRY_DELAY = 5
 # Seconds to waiting while eoir-api is unreachable, e.g. restarting.
 MAX_UNREACHABLE_WAIT = 90
 UNREACHABLE_DELAY = 5
+MAX_REUSE_AGE = dt.timedelta(hours=3)
 
 
 class LookupStatus(StrEnum):
@@ -79,6 +83,7 @@ class CaseResult:
 class LookupStats:
     """Tallies lookup attempts and failures for the run summary."""
 
+    # includes those served from the run cache
     n_lookups: int = 0
     n_cached: int = 0
     n_captchas: int = 0
@@ -105,6 +110,44 @@ class LookupStats:
         logger.warning(message, status_code=error.status_code, delay=delay)
 
 
+@dataclass
+class RunCache:
+    """In-memory cache of one run's successful lookups."""
+
+    run_id: int | None = None
+    results: dict[tuple[str, str], tuple[dt.datetime, CaseResult]] = field(
+        default_factory=dict
+    )
+
+    def start(self, run_id: int) -> None:
+        # Drop results that are old or from another run
+        if run_id != self.run_id:
+            self.run_id = run_id
+            self.clear()
+        oldest = dt.datetime.now(dt.UTC) - MAX_REUSE_AGE
+        self.results = {k: v for k, v in self.results.items() if v[0] >= oldest}
+
+    def clear(self) -> None:
+        self.results.clear()
+
+    def get(self, a_number: str, nationality: str) -> CaseResult | None:
+        key = self._key(a_number, nationality)
+        if key and (entry := self.results.get(key)):
+            return entry[1]
+        return None
+
+    def set(self, a_number: str, nationality: str, result: CaseResult) -> None:
+        if key := self._key(a_number, nationality):
+            self.results[key] = (dt.datetime.now(dt.UTC), result)
+
+    @staticmethod
+    def _key(a_number: str, nationality: str) -> tuple[str, str] | None:
+        try:
+            return (a_number, nationalities.resolve(nationality).code)
+        except UnknownNationalityError:
+            return None
+
+
 def _eoir_api_is_unreachable_error(error: APIError) -> bool:
     return isinstance(error, ServerError) and error.request_id is None
 
@@ -115,18 +158,21 @@ async def lookup(
     nationality: str,
     *,
     stats: LookupStats | None = None,
-    refresh: bool = False,
+    cache: RunCache | None = None,
 ) -> CaseResult:
     """Look up one case, retrying temporary failures."""
     stats = stats or LookupStats()
     stats.n_lookups += 1
+    if cache and (cached := cache.get(a_number, nationality)):
+        stats.n_cached += 1
+        return cached
     waited = 0.0
     unreachable = 0.0
     failures = 0
     while True:
         started = time.monotonic()
         try:
-            result = await client.lookup(a_number, nationality, refresh=refresh)
+            result = await client.lookup(a_number, nationality)
         except QuotaExceededError as error:
             logger.error("quota exceeded", reset_at=error.quota.reset_at)  # noqa: TRY400
             break
@@ -170,8 +216,9 @@ async def lookup(
                 duration=round(time.monotonic() - started, 2),
                 request_id=result.request_id,
             )
-            if result.cached:
-                stats.n_cached += 1
-            return CaseResult(status=LookupStatus.OK, case=result.case)
+            found = CaseResult(status=LookupStatus.OK, case=result.case)
+            if cache:
+                cache.set(a_number, nationality, found)
+            return found
     logger.error("lookup failed")
     return CaseResult(status=LookupStatus.ERROR)

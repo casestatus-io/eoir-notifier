@@ -17,7 +17,7 @@ T0 = dt.datetime(2026, 12, 5, 10, 0, tzinfo=dt.UTC)
 
 async def create(store, sheets=SHEETS, **kwargs):
     return await store.create_run(
-        **{"trigger": Trigger.MANUAL, "mode": Mode.NORMAL, "refresh": False} | kwargs,
+        **{"trigger": Trigger.MANUAL, "mode": Mode.NORMAL} | kwargs,
         sheets=sheets,
     )
 

@@ -102,7 +102,6 @@ def run_summary(
         trigger=run.trigger,
         schedule_name=run.schedule_name,
         mode=run.mode,
-        refresh=run.refresh,
         cancel_requested=run.cancel_requested,
         error_type=run.error_type,
         created_at=run.created_at,

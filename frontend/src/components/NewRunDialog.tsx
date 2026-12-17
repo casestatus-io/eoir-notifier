@@ -77,12 +77,11 @@ function NewRunForm({
   const blocked = useRunBlocked(start.isPending);
   const [spreadsheetId, setSpreadsheetId] = useState(preset.spreadsheetId ?? ALL);
   const [mode, setMode] = useState<Mode>(preset.mode ?? "normal");
-  const [refresh, setRefresh] = useState(false);
   const nEnabled = sheets?.organizations.flatMap((c) => c.sheets).filter((s) => s.enabled).length;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    start.mutate({ body: { spreadsheet_id: spreadsheetId || null, mode, refresh } }, { onSuccess: onStarted });
+    start.mutate({ body: { spreadsheet_id: spreadsheetId || null, mode } }, { onSuccess: onStarted });
   };
 
   return (
@@ -121,10 +120,6 @@ function NewRunForm({
           ))}
         </div>
       </fieldset>
-      <label className="checkbox">
-        <input type="checkbox" checked={refresh} onChange={(e) => setRefresh(e.target.checked)} />
-        Bypass the EOIR API cache
-      </label>
       <MutationError mutation={start} />
       <div className="cluster" data-justify="end">
         <button type="button" className="btn" onClick={onCancel}>

@@ -87,9 +87,7 @@ class Runner:
 
     ##### Control #####
 
-    async def start(
-        self, *, spreadsheet_id: str | None, mode: Mode, refresh: bool
-    ) -> int:
+    async def start(self, *, spreadsheet_id: str | None, mode: Mode) -> int:
         """Queue a manual run of one sheet, or of every enabled sheet; return its id."""
         if spreadsheet_id is None:
             sheets = scheduled_sheets(self.config)
@@ -103,7 +101,6 @@ class Runner:
             run_id = await self.store.create_run(
                 trigger=Trigger.MANUAL,
                 mode=mode,
-                refresh=refresh,
                 sheets=sheets,
             )
             await self._enqueue(run_id)
@@ -202,7 +199,6 @@ class Runner:
             run_id = await self.store.create_run(
                 trigger=Trigger.SCHEDULE,
                 mode=mode,
-                refresh=False,
                 sheets=scheduled_sheets(self.config),
                 task_id=task_id,
                 schedule_name=schedule_name,

@@ -26,7 +26,6 @@ def run(
         id=1,
         trigger=trigger,
         mode=Mode.NORMAL,
-        refresh=False,
         created_at=T0,
         started_at=T0,
         status=status,
