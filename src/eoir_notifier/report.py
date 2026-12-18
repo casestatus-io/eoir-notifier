@@ -164,6 +164,20 @@ class ReportRow:
         return self.kind is ChangeKind.CASE_DECIDED
 
     @property
+    def transfer(self) -> Decision | None:
+        """A new venue change or BIA transfer that came with a hearing change."""
+        decision = self.decision
+        if (
+            isinstance(self.kind, ChangeKind)
+            and not self.decided
+            and decision is not None
+            and decision.is_transfer
+            and decision.date != self.row.prior.decision_date
+        ):
+            return decision
+        return None
+
+    @property
     def appeal_due_date(self) -> dt.date | None:
         appeal = self.result.case.appeal
         return appeal.due if self.result.ok and not appeal.filed else None
@@ -561,9 +575,7 @@ def _move_direction(report_row: ReportRow) -> str:
     return "earlier" if report_row.kind == ChangeKind.MOVED_EARLIER else "later"
 
 
-def _decision_sentence(report_row: ReportRow, today: dt.date, style: Style) -> str:
-    decision = report_row.decision
-    assert decision is not None  # noqa: S101
+def _decision_sentence(decision: Decision, today: dt.date, style: Style) -> str:
     what = style.strong(style.escape(decision_phrase(decision.outcome)))
     when = style.escape(human_date(decision.date, today))
     return f"{what} on {when}."
@@ -573,7 +585,8 @@ def prose_lead(report_row: ReportRow, today: dt.date, style: Style = PLAIN) -> s
     """Say what changed or was decided, with the respondent as the subject."""
     name = style.escape(report_row.name)
     if report_row.decided:
-        return f"{name}: {_decision_sentence(report_row, today, style)}"
+        assert report_row.decision is not None  # noqa: S101
+        return f"{name}: {_decision_sentence(report_row.decision, today, style)}"
     if report_row.date is None:
         return f"{name}: No hearing currently scheduled."
     when = _when(report_row, today, style)
@@ -588,6 +601,12 @@ def prose_lead(report_row: ReportRow, today: dt.date, style: Style = PLAIN) -> s
     if report_row.kind == ChangeKind.NEW_HEARING:
         return f"{name} has {_article(abbr)} {abbr} scheduled for {when}."
     return f"{name}'s {abbr} is on {when}."
+
+
+def prose_transfer(report_row: ReportRow, today: dt.date, style: Style = PLAIN) -> str:
+    """The transfer behind a hearing change, which the row would otherwise hide."""
+    transfer = report_row.transfer
+    return _decision_sentence(transfer, today, style) if transfer else ""
 
 
 def _held_sentence(
@@ -702,7 +721,7 @@ def deadline_line(
         context = f"Was {style.escape(human_date(deadline.prior, today))}."
     elif deadline.kind == "appeal" and report_row.decision:
         context = _decision_sentence(
-            report_row, today, replace(style, strong=_identity)
+            report_row.decision, today, replace(style, strong=_identity)
         )
     return (
         style.escape(human_date(deadline.due, today)),
@@ -897,6 +916,9 @@ def _case_block(report_row: ReportRow, today: dt.date) -> str:
             f"{prose_lead(report_row, today, HTML_STYLE)}</div>"
         )
     ]
+    transfer = prose_transfer(report_row, today, HTML_STYLE)
+    if transfer:
+        lines.append(f'<div style="font:{BODY};color:{INK};">{transfer}</div>')
     history = prose_history(report_row, today, HTML_STYLE)
     if history:
         lines.append(f'<div style="font:{BODY};color:{MUTED};">{history}</div>')
@@ -1117,6 +1139,9 @@ def _text_section(label: str) -> list[str]:
 
 def _text_case(report_row: ReportRow, today: dt.date) -> list[str]:
     lines = ["", prose_lead(report_row, today)]
+    transfer = prose_transfer(report_row, today)
+    if transfer:
+        lines.append(transfer)
     history = prose_history(report_row, today)
     if history:
         lines.append(history)

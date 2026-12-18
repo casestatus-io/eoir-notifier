@@ -128,6 +128,15 @@ class TestCaseDecided:
         )
         assert change is None
 
+    @pytest.mark.parametrize("outcome", ["venue_changed", "transferred_to_bia"])
+    def test_transfer_reports_the_new_hearing(self, outcome):
+        change = diff(
+            prior(date=""),
+            ok_result(date="2026-09-01", decision=decided(outcome=outcome)),
+        )
+        assert change is not None
+        assert change.kind == ChangeKind.NEW_HEARING
+
 
 class TestLookupErrors:
     @pytest.mark.parametrize(

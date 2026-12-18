@@ -671,6 +671,29 @@ class TestAppealDeadlines:
         assert "sourced from EOIR" not in render_text(report)
 
 
+class TestTransfer:
+    def test_transfer_with_a_hearing_change_is_one_change(self):
+        report = make_report(
+            [make_report_row(ChangeKind.NEW_HEARING, decision_outcome="venue_changed")]
+        )
+        assert report.subject == "1 case changed"
+        assert "Changed venue</strong> on May 19." in render_html(report)
+
+    def test_known_transfer_is_not_repeated(self):
+        row = make_report_row(
+            ChangeKind.NEW_HEARING,
+            decision_outcome="venue_changed",
+            prior_decision_date="2026-05-19",
+        )
+        assert "Changed venue" not in render_text(make_report([row]))
+
+    def test_decided_transfer_is_mentioned_once(self):
+        row = make_report_row(
+            ChangeKind.CASE_DECIDED, date="", decision_outcome="venue_changed"
+        )
+        assert render_text(make_report([row])).count("Changed venue") == 1
+
+
 class TestBriefDeadlines:
     @pytest.mark.parametrize(
         "row",
@@ -967,6 +990,16 @@ CASES = [
         ),
     ),
     case("appeal deadline", make_report_row(appeal_due=due_in(12))),
+    case(
+        "venue change with a new hearing",
+        make_report_row(
+            ChangeKind.NEW_HEARING,
+            hearing_type="master",
+            location="8940 Fourwinds Dr, San Antonio, TX",
+            decision_outcome="venue_changed",
+            decision_date="2026-05-20",
+        ),
+    ),
     case(
         "appeal deadline names the decision",
         make_report_row(
