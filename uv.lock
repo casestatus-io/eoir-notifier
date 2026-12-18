@@ -19,11 +19,11 @@ litestar-queues = false
 
 [[package]]
 name = "acis-core"
-version = "1.7.0"
+version = "1.7.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a4/65/cc9c0b792215fa1a73e5f10498a308985dc62f5f91dddc3b97a99a375f3a/acis_core-1.7.0.tar.gz", hash = "sha256:9f4c13975f4710fda44b21a7d66b1dc89ea86e840a6dfbe035585a3ba28987aa", size = 24494, upload-time = "2026-12-01T05:23:13.93Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/4f/3d1484f9e9daa4e4144af28a1fa8cba46ce89b58daf8ca73c989a61766f0/acis_core-1.7.1.tar.gz", hash = "sha256:dc8c46422f271e31c91780dd012b5ace25a750b6f47ccd8a07d370a0825d98c6", size = 24629, upload-time = "2026-12-18T05:53:05.615Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d7/ad/2e090102b02af90dd857abeff754ca6e2ba0906c1d50b8b0513d6d58b1bf/acis_core-1.7.0-py3-none-any.whl", hash = "sha256:cda329aa82497fa55537523cc1bb10ca6bf7bbd7f5072f978a4a89ab2368be89", size = 26526, upload-time = "2026-12-01T05:23:12.908Z" },
+    { url = "https://files.pythonhosted.org/packages/19/41/d47328d1d04a38040805868cef17026cd5d96e2af376639ed6d1d9a7ca97/acis_core-1.7.1-py3-none-any.whl", hash = "sha256:c4d0a63abf5ccff04ed754a35b0d1b0b7246f6a23145d4706eca731c19eadd53", size = 26688, upload-time = "2026-12-18T05:53:04.543Z" },
 ]
 
 [[package]]
@@ -277,7 +277,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "acis-core", specifier = ">=1.7.0" },
+    { name = "acis-core", specifier = ">=1.7.1" },
     { name = "environs", specifier = ">=15.3.0" },
     { name = "eoir-api-client", specifier = ">=2.0.0" },
     { name = "google-auth", specifier = ">=2.63.1" },

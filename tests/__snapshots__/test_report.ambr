@@ -535,3 +535,24 @@
   * = changed today.
   '''
 # ---
+# name: test_case_text[venue change with a new hearing]
+  '''
+  CHANGES
+  -------
+  
+  Jane Doe has an MCH scheduled for June 2 at 8:30 AM.
+  Changed venue on May 20.
+  No hearing was previously on file.
+  8940 Fourwinds Dr, San Antonio, TX with Judge Roe.
+  A999999999 (Venezuela)
+  
+  
+  NEXT 60 DAYS
+  ------------
+  
+  * June 2
+  Jane Doe has an MCH in 10 days, 8:30 AM at 8940 Fourwinds Dr, San Antonio, TX with Judge Roe.
+  
+  * = changed today.
+  '''
+# ---
