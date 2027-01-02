@@ -14,7 +14,7 @@ repos:
       files: ^frontend/.*\.(js|ts|tsx|json|css)$
       pass_filenames: false
 - repo: https://github.com/zizmorcore/zizmor-pre-commit
-  rev: v1.33.1
+  rev: v1.34.0
   hooks:
     - id: zizmor
 - repo: https://github.com/astral-sh/uv-pre-commit
